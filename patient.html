@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediConnect — Espace Patient</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--bg:#f0f4ff;--sidebar:#1a2e6e;--primary:#2563eb;--accent:#06b6d4;--green:#10b981;--orange:#f59e0b;--red:#ef4444;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--sidebar-w:248px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+.sb-brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.sb-logo{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--primary));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:white;flex-shrink:0;}
+.sb-brand-name{font-size:15px;font-weight:700;color:white;}
+.sb-brand-sub{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1.2px;}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto;}
+.sb-label{padding:12px 18px 5px;font-size:10px;font-weight:600;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1.5px;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 18px;color:rgba(255,255,255,.5);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;position:relative;text-decoration:none;}
+.sb-item:hover{color:white;background:rgba(255,255,255,.05);}
+.sb-item.active{color:white;background:rgba(37,99,235,.3);}
+.sb-item.active::before{content:'';position:absolute;left:0;top:5px;bottom:5px;width:3px;background:var(--accent);border-radius:0 3px 3px 0;}
+.sb-item i{width:16px;text-align:center;font-size:13px;}
+.sb-badge{margin-left:auto;background:var(--red);color:white;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;}
+.sb-badge.hidden-zero{display:none;}
+.sb-bottom{padding:14px 18px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.sb-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;flex-shrink:0;}
+.sb-user-name{font-size:13px;font-weight:600;color:white;}
+.sb-user-role{font-size:11px;color:rgba(255,255,255,.35);}
+.online{width:8px;height:8px;background:var(--green);border-radius:50%;margin-left:auto;box-shadow:0 0 7px var(--green);}
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+.topbar{height:62px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 26px;gap:14px;position:sticky;top:0;z-index:90;}
+.topbar-title{font-size:16px;font-weight:700;}
+.search-wrap{flex:1;max-width:400px;margin:0 20px;position:relative;}
+.search-wrap input{width:100%;padding:8px 14px 8px 36px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;background:#f8fafc;outline:none;transition:all .2s;}
+.search-wrap input:focus{border-color:var(--primary);background:white;}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;}
+.search-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;background:white;border:1.5px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.1);z-index:200;max-height:280px;overflow-y:auto;display:none;}
+.search-dropdown.visible{display:block;}
+.search-result-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid #f1f5f9;transition:background .15s;}
+.search-result-item:last-child{border:none;}
+.search-result-item:hover{background:#f8faff;}
+.sri-avatar{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--primary);flex-shrink:0;}
+.topbar-right{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.t-btn{width:34px;height:34px;background:#f1f5f9;border:1px solid var(--border);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;position:relative;transition:all .2s;}
+.t-btn:hover{background:var(--border);color:var(--text);}
+.tbadge{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--red);border-radius:50%;}
+.t-profile{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#f1f5f9;border:1px solid var(--border);border-radius:8px;cursor:pointer;}
+.content{padding:22px 26px;flex:1;}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.hero{background:linear-gradient(135deg,#1a3a8f,#0e2558);border-radius:16px;padding:24px 28px;color:white;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;right:-50px;top:-50px;width:220px;height:220px;background:radial-gradient(circle,rgba(6,182,212,.2) 0%,transparent 70%);}
+.hero-left{position:relative;z-index:1;}
+.hero-title{font-size:20px;font-weight:700;margin-bottom:3px;}
+.hero-sub{font-size:13px;color:rgba(255,255,255,.6);}
+.hero-stats{display:flex;gap:24px;position:relative;z-index:1;}
+.hs-val{font-size:26px;font-weight:800;color:var(--accent);line-height:1;}
+.hs-label{font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:12px;transition:all .2s;cursor:pointer;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.07);}
+.stat-ico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.stat-val{font-size:22px;font-weight:700;color:var(--text);line-height:1;}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-title{font-size:14px;font-weight:700;}
+.card-action{font-size:12px;color:var(--primary);cursor:pointer;font-weight:500;}
+.rdv-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9;}
+.rdv-item:last-child{border:none;}
+.rdv-date-box{background:#eff6ff;color:var(--primary);border-radius:9px;padding:6px 10px;text-align:center;min-width:48px;flex-shrink:0;}
+.rdv-day{font-size:18px;font-weight:800;line-height:1;}
+.rdv-month{font-size:10px;text-transform:uppercase;font-weight:600;}
+.rdv-doc{font-size:13px;font-weight:600;}
+.rdv-time{font-size:11px;color:var(--muted);}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-blue{background:#dbeafe;color:#1d4ed8;}
+.badge-green{background:#dcfce7;color:#16a34a;}
+.badge-orange{background:#fef3c7;color:#d97706;}
+.med-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.med-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;transition:all .2s;cursor:pointer;}
+.med-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 10px 24px rgba(37,99,235,.1);}
+.med-icon{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--primary);margin:0 auto 10px;}
+.med-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+.med-spec{font-size:12px;color:var(--accent);font-weight:600;margin-bottom:3px;}
+.med-meta{font-size:11px;color:var(--muted);margin-bottom:10px;}
+.btn-rdv{width:100%;padding:8px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;}
+.filter-bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.filter-bar input,.filter-bar select{padding:9px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;background:white;}
+.filter-bar input{flex:1;min-width:200px;}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--primary);}
+.slots-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;max-height:200px;overflow-y:auto;}
+.slot-btn{padding:8px 6px;border:1.5px solid var(--border);border-radius:8px;background:white;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;text-align:center;}
+.slot-btn:hover{border-color:var(--primary);background:#eff6ff;color:var(--primary);}
+.slot-btn.selected{border-color:var(--primary);background:var(--primary);color:white;}
+.slot-btn.occupied{background:#f8fafc;color:#94a3b8;cursor:not-allowed;border-color:#e2e8f0;}
+.slot-free{font-size:10px;color:var(--green);font-weight:600;}
+.msg-list{display:flex;flex-direction:column;gap:10px;max-height:400px;overflow-y:auto;}
+.msg-item{display:flex;gap:10px;align-items:flex-start;}
+.msg-bubble{background:#f8faff;border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:10px 14px;max-width:80%;}
+.msg-sender{font-size:11px;font-weight:700;color:var(--primary);margin-bottom:3px;}
+.msg-content{font-size:13px;color:var(--text);line-height:1.5;}
+.msg-time{font-size:10px;color:var(--muted);margin-top:4px;}
+.chatbot-fab{position:fixed;bottom:28px;right:28px;width:50px;height:50px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:19px;color:white;box-shadow:0 8px 24px rgba(37,99,235,.35);z-index:999;transition:all .3s;}
+.chatbot-fab:hover{transform:scale(1.1);}
+.chatbot-window{position:fixed;bottom:90px;right:28px;width:380px;height:520px;background:white;border-radius:16px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.15);display:flex;flex-direction:column;z-index:998;transform:scale(0);transform-origin:bottom right;transition:all .3s;overflow:hidden;}
+.chatbot-window.open{transform:scale(1);}
+.chat-hdr{background:linear-gradient(135deg,var(--primary),var(--accent));padding:14px 16px;color:white;display:flex;align-items:center;gap:10px;}
+.chat-hico{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.chat-x{margin-left:auto;background:none;border:none;color:white;cursor:pointer;font-size:16px;}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8faff;}
+.chat-msgs::-webkit-scrollbar{width:4px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:#dbeafe;border-radius:4px;}
+.cm{max-width:82%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55;}
+.cm-bot{background:white;color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start;}
+.cm-user{background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border-bottom-right-radius:4px;align-self:flex-end;}
+.chat-in{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px;background:white;}
+.chat-in input{flex:1;padding:9px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;}
+.chat-in input:focus{border-color:var(--primary);}
+.chat-send{width:36px;height:36px;background:var(--primary);border:none;border-radius:9px;cursor:pointer;color:white;display:flex;align-items:center;justify-content:center;}
+.quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.chip{background:#eff6ff;border:1.5px solid #bfdbfe;color:var(--primary);padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.chip:hover{background:var(--primary);color:white;border-color:var(--primary);}
+.typing-indicator{align-self:flex-start;background:white;border:1px solid var(--border);border-radius:14px;padding:12px 16px;display:flex;gap:4px;}
+.typing-dot{width:7px;height:7px;background:#93c5fd;border-radius:50%;animation:typingBounce 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:.15s;}
+.typing-dot:nth-child(3){animation-delay:.3s;}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(4px);}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:white;border-radius:16px;padding:26px;width:480px;max-width:95vw;transform:scale(.9);transition:transform .3s;border:1px solid var(--border);max-height:90vh;overflow-y:auto;}
+.modal-overlay.open .modal{transform:scale(1);}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:18px;}
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:all .2s;}
+.fg input:focus,.fg select:focus{border-color:var(--primary);}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;}
+.btn{padding:9px 20px;border:none;border-radius:9px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--accent));color:white;}
+.btn-ghost{background:#f1f5f9;color:var(--muted);}
+.empty-state{text-align:center;padding:40px;color:var(--muted);}
+.empty-state i{font-size:40px;margin-bottom:12px;display:block;opacity:.4;}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9;}
+.notif-item:last-child{border:none;}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo"><i class="fas fa-heartbeat"></i></div>
+    <div><div class="sb-brand-name">MediConnect</div><div class="sb-brand-sub">Espace Patient</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-label">Principal</div>
+    <a class="sb-item active" onclick="showPage('dashboard',this)"><i class="fas fa-th-large"></i> Tableau de bord</a>
+    <a class="sb-item" onclick="showPage('rendezvous',this)"><i class="fas fa-calendar-alt"></i> Mes rendez-vous <span class="sb-badge hidden-zero" id="badge-rdv">0</span></a>
+    <a class="sb-item" onclick="showPage('medecins',this)"><i class="fas fa-user-md"></i> Trouver un médecin</a>
+    <a class="sb-item" onclick="showPage('messages',this)"><i class="fas fa-comment-alt"></i> Messages <span class="sb-badge hidden-zero" id="badge-msgs">0</span></a>
+    <a class="sb-item" onclick="showPage('notifications',this)"><i class="fas fa-bell"></i> Notifications <span class="sb-badge hidden-zero" id="badge-notifs">0</span></a>
+    <div class="sb-label">Support</div>
+    <a class="sb-item" onclick="toggleChat()"><i class="fas fa-robot"></i> Chat IA Médical</a>
+    <div class="sb-label">Compte</div>
+    <a class="sb-item" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+  </nav>
+  <div class="sb-bottom">
+    <div class="sb-avatar" id="s-avatar">P</div>
+    <div><div class="sb-user-name" id="s-name">—</div><div class="sb-user-role">Patient</div></div>
+    <div class="online"></div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-title" id="page-title">Tableau de bord</div>
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" id="topSearch" placeholder="Rechercher un médecin..." oninput="topSearchDoctors()" onfocus="topSearchDoctors()">
+      <div class="search-dropdown" id="topSearchDropdown"></div>
+    </div>
+    <div class="topbar-right">
+      <button class="t-btn" onclick="showPage('notifications',null)"><i class="fas fa-bell"></i><span class="tbadge" id="tb-notif" style="display:none;"></span></button>
+      <div class="t-profile">
+        <div class="sb-avatar" style="width:30px;height:30px;font-size:12px;border-radius:8px;" id="t-avatar">P</div>
+        <div style="margin-left:2px;">
+          <div style="font-size:12px;font-weight:600;" id="t-name">—</div>
+          <div style="font-size:11px;color:var(--muted);">Patient</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page active" id="page-dashboard">
+      <div class="hero">
+        <div class="hero-left">
+          <div class="hero-title">Bonjour, <span id="welcome-name">—</span> 👋</div>
+          <div class="hero-sub">Voici votre espace santé MediConnect.</div>
+        </div>
+        <div class="hero-stats">
+          <div><div class="hs-val" id="h-rdv">0</div><div class="hs-label">Rendez-vous</div></div>
+          <div><div class="hs-val" id="h-docs">0</div><div class="hs-label">Médecins</div></div>
+          <div><div class="hs-val" style="color:#fbbf24;">Actif</div><div class="hs-label">Statut</div></div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-ico" style="background:#dbeafe;color:var(--primary);"><i class="fas fa-calendar-check"></i></div><div><div class="stat-val" id="ss-rdv">0</div><div class="stat-lbl">Rendez-vous</div></div></div>
+        <div class="stat-card"><div class="stat-ico" style="background:#dcfce7;color:var(--green);"><i class="fas fa-user-doctor"></i></div><div><div class="stat-val" id="ss-docs">0</div><div class="stat-lbl">Médecins</div></div></div>
+        <div class="stat-card"><div class="stat-ico" style="background:#fef3c7;color:var(--orange);"><i class="fas fa-comment-alt"></i></div><div><div class="stat-val" id="ss-msgs">0</div><div class="stat-lbl">Messages</div></div></div>
+        <div class="stat-card"><div class="stat-ico" style="background:#f3e8ff;color:#7c3aed;"><i class="fas fa-shield-halved"></i></div><div><div class="stat-val" style="color:var(--green);font-size:18px;">Actif</div><div class="stat-lbl">Statut</div></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Mes prochains rendez-vous</div><a class="card-action" onclick="showPage('rendezvous',null)">Voir tout</a></div>
+          <div id="dash-rdvs"><div class="empty-state"><i class="fas fa-calendar"></i>Aucun rendez-vous à venir</div></div>
+          <button style="width:100%;margin-top:12px;padding:10px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;" onclick="showPage('medecins',null)">
+            <i class="fas fa-plus" style="margin-right:6px;"></i>Prendre un rendez-vous
+          </button>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-hdr"><div class="card-title">Médecins recommandés</div><a class="card-action" onclick="showPage('medecins',null)">Voir tout</a></div>
+            <div id="dash-meds"><div style="text-align:center;color:var(--muted);font-size:13px;padding:20px;">Chargement...</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-medecins">
+      <div style="margin-bottom:18px;"><h2 style="font-size:20px;font-weight:700;">Trouver un médecin</h2></div>
+      <div class="filter-bar">
+        <input type="text" id="search-med" placeholder="🔍 Nom ou spécialité..." oninput="filterMedecins()">
+        <select id="filter-wilaya" onchange="filterMedecins()"><option value="">Toutes les wilayas</option></select>
+        <select id="filter-spec" onchange="filterMedecins()"><option value="">Toutes les spécialités</option></select>
+      </div>
+      <div class="med-grid" id="med-grid"><div style="text-align:center;color:var(--muted);font-size:13px;padding:40px;grid-column:1/-1;">Chargement...</div></div>
+    </div>
+
+    <div class="page" id="page-rendezvous">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <h2 style="font-size:20px;font-weight:700;">Mes rendez-vous</h2>
+        <button class="btn btn-primary" onclick="showPage('medecins',null)"><i class="fas fa-plus"></i> Nouveau</button>
+      </div>
+      <div class="card"><div id="rdv-list"><div class="empty-state"><i class="fas fa-calendar"></i>Aucun rendez-vous</div></div></div>
+    </div>
+
+    <div class="page" id="page-messages">
+      <div style="margin-bottom:18px;"><h2 style="font-size:20px;font-weight:700;">Messages reçus</h2></div>
+      <div class="card">
+        <div id="messages-content"><div class="empty-state"><i class="fas fa-comment-alt"></i>Aucun message pour le moment</div></div>
+        <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+          <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Envoyer un message à un médecin</p>
+          <div style="display:flex;gap:8px;">
+            <select id="msg-receiver" style="width:220px;padding:9px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;"></select>
+            <input type="text" id="msg-text" placeholder="Votre message..." style="flex:1;padding:9px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;">
+            <button onclick="sendMessage()" class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-notifications">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <h2 style="font-size:20px;font-weight:700;">Notifications</h2>
+        <button onclick="markNotifsRead()" style="padding:7px 14px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:9px;color:var(--primary);font-size:12px;font-weight:600;cursor:pointer;">Tout marquer lu</button>
+      </div>
+      <div class="card"><div id="notifs-content"><div class="empty-state"><i class="fas fa-bell"></i>Aucune notification</div></div></div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL RDV -->
+<div class="modal-overlay" id="modal-rdv">
+  <div class="modal">
+    <div class="modal-title">Prendre un rendez-vous</div>
+    <div class="modal-sub">avec <span id="rdv-med-name" style="color:var(--primary);font-weight:600;"></span></div>
+    <input type="hidden" id="rdv-med-id">
+    <div class="fg">
+      <label>Date souhaitée</label>
+      <input type="date" id="rdv-date-pick" oninput="loadSlots()">
+    </div>
+    <div id="slots-section" style="display:none;">
+      <label style="font-size:12px;font-weight:600;color:var(--text);display:block;margin-bottom:6px;">Créneaux disponibles <span style="font-size:11px;color:var(--muted);">(vert = libre)</span></label>
+      <div class="slots-grid" id="slots-grid"></div>
+      <input type="hidden" id="rdv-selected-slot">
+    </div>
+    <div id="slots-empty" style="display:none;margin:10px 0;padding:10px;background:#fef3c7;border-radius:8px;font-size:13px;color:#d97706;">
+      <i class="fas fa-info-circle" style="margin-right:6px;"></i>Aucun créneau pour cette date. Saisissez l'heure manuellement.
+    </div>
+    <div class="fg">
+      <label>Ou choisissez date et heure manuellement</label>
+      <input type="datetime-local" id="rdv-date">
+    </div>
+    <div class="fg"><label>Motif</label><textarea id="rdv-motif" rows="2" placeholder="Décrivez votre motif..."></textarea></div>
+    <div id="rdv-err" style="display:none;color:var(--red);font-size:12px;margin-bottom:8px;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-rdv')">Annuler</button>
+      <button class="btn btn-primary" onclick="createRDV()"><i class="fas fa-calendar-check"></i> Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<button class="chatbot-fab" onclick="toggleChat()"><i class="fas fa-robot"></i></button>
+<div class="chatbot-window" id="chat-window">
+  <div class="chat-hdr">
+    <div class="chat-hico"><i class="fas fa-robot"></i></div>
+    <div><div style="font-weight:700;font-size:14px;">MediBot</div><div style="font-size:11px;opacity:.8;">🟢 FR / AR / EN</div></div>
+    <button class="chat-x" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs">
+    <div class="cm cm-bot"><strong>MediBot 👋</strong><br><span style="font-size:12px;color:#64748b;">أكتب أعراضك / Décrivez vos symptômes / Describe your symptoms</span></div>
+    <div class="quick-chips">
+      <span class="chip" onclick="quickSend('ألم في الصدر')">💔 ألم الصدر</span>
+      <span class="chip" onclick="quickSend('صداع شديد')">🤕 صداع</span>
+      <span class="chip" onclick="quickSend('mal au gorge')">🗣️ Gorge</span>
+      <span class="chip" onclick="quickSend('douleur dos')">🦴 Dos</span>
+      <span class="chip" onclick="quickSend('حمى وتعب')">🌡️ حمى</span>
+    </div>
+  </div>
+  <div class="chat-in">
+    <input type="text" id="chat-input" placeholder="صف أعراضك / Décrivez / Describe..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="chat-send" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script>
+let userData = null, token = null, allMeds = [], chatOpen = false;
+let searchTimeout = null, topSearchTimeout = null;
+
+function getH() {
+  return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+}
+
+// ════════════════════════════════════════════════
+// ✅ INIT — بدون أي logout تلقائي
+// ════════════════════════════════════════════════
+function init() {
+  const stored = localStorage.getItem('mediconnect_user');
+  token = localStorage.getItem('mediconnect_token') || '';
+
+  // إذا لم توجد بيانات نرجع للرئيسية
+  if (!stored) { window.location.href = '/'; return; }
+
+  try {
+    userData = JSON.parse(stored);
+  } catch(e) { window.location.href = '/'; return; }
+
+  // التحقق من الدور
+  if (!userData || userData.role !== 'Patient') {
+    window.location.href = '/'; return;
+  }
+
+  // ✅ نضبط الواجهة مباشرة من localStorage — بدون انتظار السيرفر
+  const name = `${userData.name || ''} ${userData.surname || ''}`.trim();
+  const initial = (userData.name?.[0] || 'P').toUpperCase();
+  document.getElementById('welcome-name').textContent = userData.name || '—';
+  document.getElementById('s-name').textContent = name || '—';
+  document.getElementById('s-avatar').textContent = initial;
+  document.getElementById('t-avatar').textContent = initial;
+  document.getElementById('t-name').textContent = name || '—';
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('rdv-date-pick').min = today;
+
+  // تحميل البيانات
+  loadData();
+  loadCounters();
+
+  // ✅ تحديث البيانات من السيرفر في الخلفية (اختياري — لا يوقف التطبيق)
+  if (token) {
+    fetch('/me', { headers: getH() })
+      .then(r => { if (r.ok) return r.json(); })
+      .then(fresh => {
+        if (fresh && fresh.role === 'Patient') {
+          userData = { ...userData, ...fresh };
+          localStorage.setItem('mediconnect_user', JSON.stringify({
+            id: fresh.id, name: fresh.name, surname: fresh.surname,
+            email: fresh.email, wilaya: fresh.wilaya,
+            role: fresh.role, specialite: fresh.specialite || null
+          }));
+          // تحديث الواجهة بالبيانات الجديدة
+          const n = `${fresh.name} ${fresh.surname}`.trim();
+          const i = (fresh.name?.[0] || 'P').toUpperCase();
+          document.getElementById('welcome-name').textContent = fresh.name;
+          document.getElementById('s-name').textContent = n;
+          document.getElementById('s-avatar').textContent = i;
+          document.getElementById('t-avatar').textContent = i;
+          document.getElementById('t-name').textContent = n;
+        }
+      })
+      .catch(() => {}); // نتجاهل أي خطأ
+  }
+}
+
+async function loadData() {
+  try {
+    const rr = await fetch(`/patient/rendezvous/${userData.id}`, { headers: getH() });
+    if (rr.ok) {
+      const rdvs = await rr.json();
+      document.getElementById('h-rdv').textContent = rdvs.length;
+      document.getElementById('ss-rdv').textContent = rdvs.length;
+      const badge = document.getElementById('badge-rdv');
+      if (rdvs.length > 0) { badge.textContent = rdvs.length; badge.classList.remove('hidden-zero'); }
+      else badge.classList.add('hidden-zero');
+      renderDashRDV(rdvs.slice(0, 3));
+      renderRDVList(rdvs);
+    }
+  } catch(e) {}
+
+  try {
+    const mr = await fetch('/doctors');
+    if (mr.ok) {
+      allMeds = await mr.json();
+      document.getElementById('h-docs').textContent = allMeds.length;
+      document.getElementById('ss-docs').textContent = allMeds.length;
+      renderDashMeds(allMeds.slice(0, 3));
+      renderMedGrid(allMeds);
+      const wilayas = [...new Set(allMeds.map(m => m.wilaya).filter(Boolean))];
+      const specs   = [...new Set(allMeds.map(m => m.specialite).filter(Boolean))];
+      const ws = document.getElementById('filter-wilaya');
+      wilayas.forEach(w => { const o = document.createElement('option'); o.value = w; o.textContent = w; ws.appendChild(o); });
+      const ss = document.getElementById('filter-spec');
+      specs.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; ss.appendChild(o); });
+      const sel = document.getElementById('msg-receiver');
+      sel.innerHTML = '<option value="">Choisir un médecin...</option>';
+      allMeds.filter(m => m.id > 0).forEach(m => {
+        const o = document.createElement('option');
+        o.value = m.id;
+        o.textContent = `Dr. ${m.name} ${m.surname || ''} — ${m.specialite || ''}`;
+        sel.appendChild(o);
+      });
+    }
+  } catch(e) {}
+}
+
+async function loadCounters() {
+  try {
+    const [nr, mr] = await Promise.all([
+      fetch(`/notifications/${userData.id}`, { headers: getH() }),
+      fetch(`/messages/${userData.id}`, { headers: getH() })
+    ]);
+    if (nr.ok) {
+      const nd = await nr.json();
+      const nc = nd.count || 0;
+      const bNotif = document.getElementById('badge-notifs');
+      const tb = document.getElementById('tb-notif');
+      if (nc > 0) { bNotif.textContent = nc; bNotif.classList.remove('hidden-zero'); tb.style.display = 'block'; }
+      else { bNotif.classList.add('hidden-zero'); tb.style.display = 'none'; }
+      renderNotifications(nd.notifications || []);
+    }
+    if (mr.ok) {
+      const md = await mr.json();
+      const mc = md.count || 0;
+      document.getElementById('ss-msgs').textContent = mc;
+      const bMsgs = document.getElementById('badge-msgs');
+      if (mc > 0) { bMsgs.textContent = mc; bMsgs.classList.remove('hidden-zero'); }
+      else bMsgs.classList.add('hidden-zero');
+      renderMessages(md.messages || []);
+    }
+  } catch(e) {}
+}
+
+function renderDashRDV(rdvs) {
+  const el = document.getElementById('dash-rdvs');
+  if (!rdvs.length) { el.innerHTML = '<div class="empty-state"><i class="fas fa-calendar"></i>Aucun rendez-vous à venir</div>'; return; }
+  el.innerHTML = rdvs.map(r => {
+    const d = new Date(r.date_heure);
+    return `<div class="rdv-item">
+      <div class="rdv-date-box"><div class="rdv-day">${d.getDate()}</div><div class="rdv-month">${d.toLocaleDateString('fr',{month:'short'})}</div></div>
+      <div style="flex:1;"><div class="rdv-doc">${r.medecin_name||'Médecin'}</div><div class="rdv-time">${d.toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'})} · ${r.motif||'Consultation'}</div></div>
+      <span class="badge badge-${r.statut==='termine'?'green':r.statut==='en_cours'?'blue':'orange'}">${r.statut||'prévu'}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderRDVList(rdvs) {
+  const el = document.getElementById('rdv-list');
+  if (!rdvs.length) { el.innerHTML = '<div class="empty-state"><i class="fas fa-calendar"></i>Aucun rendez-vous</div>'; return; }
+  el.innerHTML = rdvs.map(r => {
+    const d = new Date(r.date_heure);
+    return `<div class="rdv-item">
+      <div class="rdv-date-box"><div class="rdv-day">${d.getDate()}</div><div class="rdv-month">${d.toLocaleDateString('fr',{month:'short'})}</div></div>
+      <div style="flex:1;"><div class="rdv-doc">${r.medecin_name||'Médecin'}</div><div class="rdv-time">${d.toLocaleString('fr')} · ${r.motif||'Consultation'}</div></div>
+      <span class="badge badge-${r.statut==='termine'?'green':r.statut==='en_cours'?'blue':'orange'}">${r.statut||'prévu'}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderDashMeds(meds) {
+  const el = document.getElementById('dash-meds');
+  if (!meds.length) { el.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:20px;">Aucun médecin</div>'; return; }
+  el.innerHTML = meds.map(m => `
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9;cursor:pointer;" onclick="openRDVModal(${m.id},'Dr. ${m.name} ${m.surname||''}')">
+      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--primary);">${(m.name||'M')[0]}</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Dr. ${m.name} ${m.surname||''}</div><div style="font-size:11px;color:var(--muted);">${m.specialite||'Médecin'} · ${m.wilaya||''}</div></div>
+      <span style="font-size:11px;color:var(--primary);font-weight:600;">RDV →</span>
+    </div>`).join('');
+}
+
+function renderMedGrid(meds) {
+  const el = document.getElementById('med-grid');
+  if (!meds.length) { el.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:40px;grid-column:1/-1;">Aucun médecin trouvé</div>'; return; }
+  el.innerHTML = meds.map(m => `
+    <div class="med-card">
+      <div class="med-icon">${(m.name||'D')[0]}${(m.surname||'')[0]}</div>
+      <div class="med-name">Dr. ${m.name} ${m.surname||''}</div>
+      <div class="med-spec">${m.specialite||'Médecin'}</div>
+      <div class="med-meta"><i class="fas fa-map-marker-alt" style="margin-right:3px;"></i>${m.wilaya||'—'}</div>
+      <button class="btn-rdv" onclick="openRDVModal(${m.id},'Dr. ${m.name} ${m.surname||''}')">Prendre rendez-vous</button>
+    </div>`).join('');
+}
+
+function renderNotifications(notifs) {
+  const el = document.getElementById('notifs-content');
+  if (!notifs.length) { el.innerHTML = '<div class="empty-state"><i class="fas fa-bell"></i>Aucune notification</div>'; return; }
+  const iconMap = { success:['fas fa-check-circle','#dcfce7','#16a34a'], info:['fas fa-info-circle','#dbeafe','#2563eb'], message:['fas fa-comment','#f3e8ff','#7c3aed'], error:['fas fa-exclamation-circle','#fee2e2','#dc2626'] };
+  el.innerHTML = notifs.map(n => {
+    const [ico, bg, col] = iconMap[n.type] || iconMap.info;
+    return `<div class="notif-item">
+      <div style="width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:${bg};color:${col};"><i class="${ico}" style="font-size:16px;"></i></div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${n.message}</div><div style="font-size:11px;color:var(--muted);">${n.created_at?new Date(n.created_at).toLocaleString('fr'):''}</div></div>
+      ${!n.is_read?'<div style="width:8px;height:8px;background:var(--primary);border-radius:50%;margin-top:4px;"></div>':''}
+    </div>`;
+  }).join('');
+}
+
+function renderMessages(msgs) {
+  const el = document.getElementById('messages-content');
+  if (!msgs.length) { el.innerHTML = '<div class="empty-state"><i class="fas fa-comment-alt"></i>Aucun message pour le moment</div>'; return; }
+  el.innerHTML = `<div class="msg-list">${msgs.map(m => `
+    <div class="msg-item">
+      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:12px;color:white;font-weight:700;flex-shrink:0;">${(m.sender_name||'?')[0]}</div>
+      <div class="msg-bubble">
+        <div class="msg-sender">${m.sender_name||'—'}</div>
+        <div class="msg-content">${m.content}</div>
+        <div class="msg-time">${m.created_at?new Date(m.created_at).toLocaleString('fr'):''}</div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+async function markNotifsRead() {
+  try {
+    await fetch(`/notifications/read/${userData.id}`, { method:'PUT', headers: getH() });
+    document.getElementById('badge-notifs').classList.add('hidden-zero');
+    document.getElementById('tb-notif').style.display = 'none';
+    loadCounters();
+  } catch(e) {}
+}
+
+async function sendMessage() {
+  const receiverId = parseInt(document.getElementById('msg-receiver').value);
+  const content = document.getElementById('msg-text').value.trim();
+  if (!receiverId || !content) { alert('Choisissez un médecin et écrivez un message.'); return; }
+  try {
+    const r = await fetch('/messages', { method:'POST', headers: getH(), body: JSON.stringify({ receiver_id: receiverId, content }) });
+    if (r.ok) { document.getElementById('msg-text').value = ''; alert('✅ Message envoyé !'); }
+    else { const err = await r.json(); alert(err.detail || 'Erreur'); }
+  } catch(e) {}
+}
+
+async function loadSlots() {
+  const medId = parseInt(document.getElementById('rdv-med-id').value);
+  const date = document.getElementById('rdv-date-pick').value;
+  if (!date || medId <= 0) return;
+  document.getElementById('slots-section').style.display = 'none';
+  document.getElementById('slots-empty').style.display = 'none';
+  document.getElementById('rdv-selected-slot').value = '';
+  try {
+    const r = await fetch(`/doctor/slots/${medId}?date=${date}`);
+    const slots = await r.json();
+    if (slots.length) {
+      document.getElementById('slots-section').style.display = 'block';
+      document.getElementById('slots-grid').innerHTML = slots.map(s => {
+        const time = new Date(s.date_heure).toLocaleTimeString('fr', { hour:'2-digit', minute:'2-digit' });
+        if (!s.est_libre) return `<div class="slot-btn occupied"><div>${time}</div><div style="font-size:10px;color:#94a3b8;">Occupé</div></div>`;
+        return `<div class="slot-btn" onclick="selectSlot(this,'${s.date_heure}')"><div>${time}</div><div class="slot-free">Libre</div></div>`;
+      }).join('');
+    } else {
+      document.getElementById('slots-empty').style.display = 'block';
+    }
+  } catch(e) { document.getElementById('slots-empty').style.display = 'block'; }
+}
+
+function selectSlot(el, dateHeure) {
+  document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('rdv-selected-slot').value = dateHeure;
+  const dt = new Date(dateHeure);
+  const offset = dt.getTimezoneOffset();
+  const adj = new Date(dt.getTime() - offset * 60000);
+  document.getElementById('rdv-date').value = adj.toISOString().slice(0, 16);
+}
+
+function openRDVModal(medId, medName) {
+  document.getElementById('rdv-med-id').value = medId;
+  document.getElementById('rdv-med-name').textContent = medName;
+  document.getElementById('rdv-date-pick').value = '';
+  document.getElementById('rdv-date').value = '';
+  document.getElementById('rdv-motif').value = '';
+  document.getElementById('slots-section').style.display = 'none';
+  document.getElementById('slots-empty').style.display = 'none';
+  document.getElementById('rdv-err').style.display = 'none';
+  document.getElementById('rdv-selected-slot').value = '';
+  document.getElementById('modal-rdv').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+
+async function createRDV() {
+  const medId = parseInt(document.getElementById('rdv-med-id').value);
+  const slotDate = document.getElementById('rdv-selected-slot').value;
+  const manualDate = document.getElementById('rdv-date').value;
+  const dateHeure = slotDate || manualDate;
+  const motif = document.getElementById('rdv-motif').value;
+  const errEl = document.getElementById('rdv-err');
+  if (!dateHeure) { errEl.textContent = 'Veuillez sélectionner un créneau ou saisir une date.'; errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+  try {
+    const r = await fetch('/patient/rendezvous', {
+      method: 'POST', headers: getH(),
+      body: JSON.stringify({ patient_id: userData.id, medecin_id: medId, date_heure: dateHeure, motif })
+    });
+    const res = await r.json();
+    if (res.success) { closeModal('modal-rdv'); loadData(); loadCounters(); alert('✅ Rendez-vous confirmé !'); }
+    else { errEl.textContent = res.message || 'Erreur.'; errEl.style.display = 'block'; }
+  } catch(e) { errEl.textContent = 'Erreur de connexion.'; errEl.style.display = 'block'; }
+}
+
+function filterMedecins() {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    const q = document.getElementById('search-med').value.toLowerCase();
+    const w = document.getElementById('filter-wilaya').value.toLowerCase();
+    const s = document.getElementById('filter-spec').value.toLowerCase();
+    let f = allMeds;
+    if (q) f = f.filter(d => `${d.name} ${d.surname} ${d.specialite||''}`.toLowerCase().includes(q));
+    if (w) f = f.filter(d => (d.wilaya||'').toLowerCase().includes(w));
+    if (s) f = f.filter(d => (d.specialite||'').toLowerCase().includes(s));
+    renderMedGrid(f);
+  }, 300);
+}
+
+async function topSearchDoctors() {
+  clearTimeout(topSearchTimeout);
+  const q = document.getElementById('topSearch').value.trim();
+  const dd = document.getElementById('topSearchDropdown');
+  if (!q || q.length < 2) { dd.classList.remove('visible'); return; }
+  topSearchTimeout = setTimeout(() => {
+    const docs = allMeds.filter(d => `${d.name} ${d.surname} ${d.specialite||''}`.toLowerCase().includes(q.toLowerCase()));
+    if (!docs.length) { dd.innerHTML = '<div style="padding:12px;font-size:13px;color:var(--muted);">Aucun résultat</div>'; }
+    else {
+      dd.innerHTML = docs.slice(0, 6).map(d => `
+        <div class="search-result-item" onclick="openRDVModal(${d.id},'Dr. ${d.name} ${d.surname||''}');document.getElementById('topSearchDropdown').classList.remove('visible');document.getElementById('topSearch').value='';">
+          <div class="sri-avatar">${(d.name||'D')[0]}${(d.surname||'')[0]}</div>
+          <div style="flex:1;"><div style="font-size:13px;font-weight:700;">Dr. ${d.name} ${d.surname||''}</div><div style="font-size:11px;color:var(--accent);font-weight:600;">${d.specialite||'Médecin'}</div><div style="font-size:11px;color:var(--muted);"><i class="fas fa-map-marker-alt" style="margin-right:3px;"></i>${d.wilaya||'—'}</div></div>
+          <button style="padding:5px 10px;background:var(--primary);color:white;border:none;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;">RDV</button>
+        </div>`).join('');
+    }
+    dd.classList.add('visible');
+  }, 250);
+}
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) document.getElementById('topSearchDropdown').classList.remove('visible'); });
+
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const titles = { dashboard:'Tableau de bord', medecins:'Trouver un médecin', rendezvous:'Mes rendez-vous', messages:'Messages', notifications:'Notifications' };
+  document.getElementById('page-title').textContent = titles[name] || name;
+  if (name === 'messages') loadCounters();
+  if (name === 'notifications') loadCounters();
+}
+
+function toggleChat() { chatOpen = !chatOpen; document.getElementById('chat-window').classList.toggle('open', chatOpen); }
+function quickSend(text) { document.getElementById('chat-input').value = text; sendMsg(); }
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim(); if (!msg) return;
+  input.value = '';
+  addMsg(msg, 'user');
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator'; typing.id = 'typing-ind';
+  typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  document.getElementById('chat-msgs').appendChild(typing);
+  document.getElementById('chat-msgs').scrollTop = 99999;
+  try {
+    const r = await fetch('/chat', { method:'POST', headers: getH(), body: JSON.stringify({ message: msg, patient_id: userData.id }) });
+    const d = await r.json();
+    const ti = document.getElementById('typing-ind'); if (ti) ti.remove();
+    addMsg(d.reply, 'bot');
+    if (d.suggested_doctors?.length) {
+      d.suggested_doctors.forEach(doc => {
+        const div = document.createElement('div');
+        div.className = 'cm cm-bot';
+        div.style.cssText = 'background:#f0fdf4;border:1px solid #bbf7d0;';
+        div.innerHTML = `<strong style="color:var(--primary);">Dr. ${doc.name} ${doc.surname||''}</strong><br><span style="font-size:11px;color:var(--muted);">${doc.specialite||''} · ${doc.wilaya||''}</span><br><button style="margin-top:6px;width:100%;padding:6px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRDVModal(${doc.id},'Dr. ${doc.name} ${doc.surname||''}')">📅 Prendre RDV</button>`;
+        document.getElementById('chat-msgs').appendChild(div);
+        document.getElementById('chat-msgs').scrollTop = 99999;
+      });
+    }
+  } catch(e) {
+    const ti = document.getElementById('typing-ind'); if (ti) ti.remove();
+    addMsg('عذراً، تعذر الاتصال بالخادم ❌', 'bot');
+  }
+}
+
+function addMsg(text, type) {
+  const msgs = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = `cm cm-${type}`;
+  div.innerHTML = text.replace(/\n/g, '<br>');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function doLogout() {
+  localStorage.removeItem('mediconnect_user');
+  localStorage.removeItem('mediconnect_token');
+  window.location.href = '/';
+}
+
+// ✅ تشغيل مباشر — بدون await
+init();
+</script>
+</body>
+</html>

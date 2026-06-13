@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediConnect — Espace Médecin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f0f4ff;--sidebar:#0f1f4b;--primary:#2563eb;--accent:#06b6d4;--green:#10b981;--orange:#f59e0b;--red:#ef4444;--purple:#8b5cf6;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--sidebar-w:252px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+.sb-brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;}
+.sb-logo{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--primary));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:white;}
+.sb-brand-name{font-size:15px;font-weight:700;color:white;}
+.sb-brand-sub{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1.2px;}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto;}
+.sb-section{padding:12px 18px 5px;font-size:10px;font-weight:600;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1.5px;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 18px;color:rgba(255,255,255,.5);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;position:relative;text-decoration:none;}
+.sb-item:hover{color:white;background:rgba(255,255,255,.05);}
+.sb-item.active{color:white;background:linear-gradient(90deg,rgba(37,99,235,.35),rgba(37,99,235,.05));}
+.sb-item.active::before{content:'';position:absolute;left:0;top:5px;bottom:5px;width:3px;background:var(--accent);border-radius:0 3px 3px 0;}
+.sb-item i{width:16px;text-align:center;font-size:13px;}
+.sb-badge{margin-left:auto;background:var(--red);color:white;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;}
+.sb-doctor{padding:14px 18px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;}
+.sb-avatar{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;flex-shrink:0;}
+.sb-doc-name{font-size:13px;font-weight:600;color:white;}
+.sb-doc-spec{font-size:11px;color:rgba(255,255,255,.35);}
+.online-dot{width:8px;height:8px;background:var(--green);border-radius:50%;margin-left:auto;box-shadow:0 0 7px var(--green);}
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+.topbar{height:62px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 26px;gap:14px;position:sticky;top:0;z-index:90;}
+.topbar-title{font-size:16px;font-weight:700;color:var(--text);}
+.topbar-right{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.t-btn{width:34px;height:34px;background:#f1f5f9;border:1px solid var(--border);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;position:relative;transition:all .2s;}
+.t-btn:hover{background:var(--border);color:var(--text);}
+.t-profile{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#f1f5f9;border:1px solid var(--border);border-radius:8px;cursor:pointer;}
+.content{padding:22px 26px;flex:1;}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.welcome-banner{background:linear-gradient(135deg,#0f2057,#1a3a8f);border-radius:16px;padding:24px 28px;color:white;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;position:relative;overflow:hidden;}
+.wb-glow{position:absolute;right:-30px;top:-30px;width:180px;height:180px;background:radial-gradient(circle,rgba(6,182,212,.25) 0%,transparent 70%);}
+.wb-title{font-size:20px;font-weight:700;margin-bottom:4px;position:relative;z-index:1;}
+.wb-sub{font-size:13px;color:rgba(255,255,255,.6);position:relative;z-index:1;}
+.wb-stats{display:flex;gap:28px;position:relative;z-index:1;}
+.wb-val{font-size:28px;font-weight:700;color:var(--accent);line-height:1;}
+.wb-label{font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.wb-img{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:90px;height:90px;background:rgba(255,255,255,.07);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;z-index:1;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08);}
+.stat-ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.stat-val{font-size:24px;font-weight:700;color:var(--text);line-height:1;}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:3px;}
+.three-col{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-size:14px;font-weight:700;color:var(--text);}
+.card-action{font-size:12px;color:var(--primary);cursor:pointer;font-weight:500;}
+.patient-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f8fafc;cursor:pointer;transition:all .2s;}
+.patient-item:last-child{border:none;}
+.p-avatar{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--primary);flex-shrink:0;}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-green{background:#dcfce7;color:#16a34a;}
+.badge-blue{background:#dbeafe;color:#1d4ed8;}
+.badge-orange{background:#fef3c7;color:#d97706;}
+.agenda-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f8fafc;}
+.agenda-item:last-child{border:none;}
+.agenda-time{font-size:12px;font-weight:700;color:var(--primary);width:46px;flex-shrink:0;font-family:'DM Mono',monospace;}
+.agenda-dot{width:9px;height:9px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.qa-btn{padding:14px;border:1.5px solid var(--border);border-radius:10px;background:white;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.qa-btn:hover{border-color:var(--primary);background:#eff6ff;}
+.qa-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{padding:9px 12px;text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid var(--border);}
+td{padding:11px 12px;border-bottom:1px solid #f8fafc;vertical-align:middle;}
+tr:last-child td{border:none;}
+tr:hover td{background:#f8faff;}
+.uc-avatar{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0;}
+/* SLOTS */
+.slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:240px;overflow-y:auto;margin-top:10px;}
+.slot-item{display:flex;align-items:center;justify-content:space-between;background:#f8faff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;}
+.slot-item.free{border-color:#bbf7d0;background:#f0fdf4;}
+.slot-item.busy{border-color:#fecdd3;background:#fff1f2;color:#94a3b8;}
+.slot-time{font-weight:600;font-family:'DM Mono',monospace;}
+.slot-del{width:22px;height:22px;border-radius:50%;border:none;background:#fee2e2;color:#dc2626;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;}
+/* MESSAGES */
+.msg-list{display:flex;flex-direction:column;gap:10px;max-height:400px;overflow-y:auto;}
+.msg-item{display:flex;gap:10px;align-items:flex-start;}
+.msg-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:12px;color:white;font-weight:700;flex-shrink:0;}
+.msg-bubble{background:#f8faff;border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:10px 14px;max-width:80%;}
+.msg-sender{font-size:11px;font-weight:700;color:var(--primary);margin-bottom:3px;}
+.msg-content{font-size:13px;line-height:1.5;}
+.msg-time{font-size:10px;color:var(--muted);margin-top:4px;}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f8fafc;}
+.notif-item:last-child{border:none;}
+/* CHATBOT */
+.chatbot-fab{position:fixed;bottom:28px;right:28px;width:52px;height:52px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;color:white;box-shadow:0 8px 24px rgba(37,99,235,.35);z-index:999;transition:all .3s;}
+.chatbot-window{position:fixed;bottom:92px;right:28px;width:360px;height:490px;background:white;border-radius:16px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.15);display:flex;flex-direction:column;z-index:998;transform:scale(0);transform-origin:bottom right;transition:all .3s;overflow:hidden;}
+.chatbot-window.open{transform:scale(1);}
+.chat-hdr{background:linear-gradient(135deg,var(--primary),var(--accent));padding:14px 16px;color:white;display:flex;align-items:center;gap:10px;}
+.chat-hico{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.chat-x{margin-left:auto;background:none;border:none;color:white;cursor:pointer;font-size:16px;}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8faff;}
+.cm{max-width:80%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;}
+.cm-bot{background:white;color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start;}
+.cm-user{background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border-bottom-right-radius:4px;align-self:flex-end;}
+.chat-in{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px;background:white;}
+.chat-in input{flex:1;padding:9px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;}
+.chat-in input:focus{border-color:var(--primary);}
+.chat-send{width:36px;height:36px;background:var(--primary);border:none;border-radius:9px;cursor:pointer;color:white;display:flex;align-items:center;justify-content:center;}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(4px);}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:white;border-radius:16px;padding:28px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;transform:scale(.9);transition:transform .3s;border:1px solid var(--border);}
+.modal-overlay.open .modal{transform:scale(1);}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:all .2s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--primary);}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;}
+.btn{padding:9px 20px;border:none;border-radius:9px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--accent));color:white;}
+.btn-ghost{background:#f1f5f9;color:var(--muted);}
+.chart-wrap{height:170px;position:relative;}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo"><i class="fas fa-heartbeat"></i></div>
+    <div><div class="sb-brand-name">MediConnect</div><div class="sb-brand-sub">Espace Médecin</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Principal</div>
+    <a class="sb-item active" onclick="showPage('dashboard',this)"><i class="fas fa-th-large"></i> Tableau de bord</a>
+    <a class="sb-item" onclick="showPage('patients',this)"><i class="fas fa-users"></i> Mes patients <span class="sb-badge" id="badge-patients">0</span></a>
+    <a class="sb-item" onclick="showPage('rendezvous',this)"><i class="fas fa-calendar-alt"></i> Rendez-vous</a>
+    <a class="sb-item" onclick="showPage('creneaux',this)"><i class="fas fa-clock"></i> Mes créneaux</a>
+    <div class="sb-section">Communication</div>
+    <a class="sb-item" onclick="toggleChat()"><i class="fas fa-robot"></i> Chat IA Médical</a>
+    <a class="sb-item" onclick="showPage('messages',this)"><i class="fas fa-comment-alt"></i> Messages <span class="sb-badge" id="badge-msgs" style="display:none;">0</span></a>
+    <a class="sb-item" onclick="showPage('notifications',this)"><i class="fas fa-bell"></i> Notifications <span class="sb-badge" id="badge-notifs" style="display:none;">0</span></a>
+    <div class="sb-section">Compte</div>
+    <a class="sb-item" onclick="showPage('profil',this)"><i class="fas fa-user-circle"></i> Mon profil</a>
+    <a class="sb-item" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+  </nav>
+  <div class="sb-doctor">
+    <div class="sb-avatar" id="sidebar-avatar">D</div>
+    <div><div class="sb-doc-name" id="sidebar-name">Dr. —</div><div class="sb-doc-spec" id="sidebar-spec">Médecin</div></div>
+    <div class="online-dot"></div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-title" id="page-title">Tableau de bord</div>
+    <div style="flex:1;max-width:360px;margin:0 20px;position:relative;">
+      <i class="fas fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;"></i>
+      <input type="text" placeholder="Rechercher un patient..." style="width:100%;padding:8px 14px 8px 36px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;background:#f8fafc;outline:none;">
+    </div>
+    <div class="topbar-right">
+      <button class="t-btn" onclick="showPage('notifications',null)"><i class="fas fa-bell"></i></button>
+      <div class="t-profile">
+        <div class="sb-avatar" style="width:30px;height:30px;font-size:12px;border-radius:8px;" id="top-avatar">D</div>
+        <div><div style="font-size:12px;font-weight:600;" id="top-name">Dr. —</div><div style="font-size:11px;color:var(--muted);" id="top-spec">Médecin</div></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="welcome-banner">
+        <div>
+          <div class="wb-title">Bienvenue, <span id="welcome-name">Dr. —</span> 👋</div>
+          <div class="wb-sub">Voici un aperçu de votre activité médicale aujourd'hui.</div>
+        </div>
+        <div class="wb-stats">
+          <div><div class="wb-val" id="wb-patients">—</div><div class="wb-label">Patients</div></div>
+          <div><div class="wb-val" id="wb-rdv">—</div><div class="wb-label">RDV aujourd'hui</div></div>
+          <div><div class="wb-val" id="wb-creneaux">—</div><div class="wb-label">Créneaux libres</div></div>
+        </div>
+        <div class="wb-img">🩺</div>
+        <div class="wb-glow"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-ico" style="background:#dbeafe;color:#2563eb;"><i class="fas fa-user-injured"></i></div><div><div class="stat-val" id="s1">0</div><div class="stat-lbl">Patients suivis</div></div></div>
+        <div class="stat-card"><div class="stat-ico" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-calendar-check"></i></div><div><div class="stat-val" id="s2">0</div><div class="stat-lbl">Rendez-vous total</div></div></div>
+        <div class="stat-card"><div class="stat-ico" style="background:#fef3c7;color:#d97706;"><i class="fas fa-clock"></i></div><div><div class="stat-val" id="s3">0</div><div class="stat-lbl">Créneaux libres</div></div></div>
+        <div class="stat-card"><div class="stat-ico" style="background:#f3e8ff;color:#7c3aed;"><i class="fas fa-envelope"></i></div><div><div class="stat-val" id="s4">0</div><div class="stat-lbl">Messages non lus</div></div></div>
+      </div>
+      <div class="three-col">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Patients récents</div><a class="card-action" onclick="showPage('patients',null)">Voir tout</a></div>
+          <div id="patients-list"><div class="empty">Chargement...</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Agenda du jour</div><a class="card-action" onclick="showPage('rendezvous',null)">Voir tout</a></div>
+          <div id="agenda-list"><div class="empty">Aucun RDV</div></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Activité hebdomadaire</div></div>
+          <div class="chart-wrap"><canvas id="activityChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Actions rapides</div></div>
+          <div class="qa-grid">
+            <button class="qa-btn" onclick="openModal('modal-rdv')"><div class="qa-ico" style="background:#dbeafe;color:var(--primary);"><i class="fas fa-calendar-plus"></i></div><div><div style="font-size:12px;font-weight:600;">Nouveau RDV</div><div style="font-size:11px;color:var(--muted);">Planifier</div></div></button>
+            <button class="qa-btn" onclick="showPage('creneaux',null)"><div class="qa-ico" style="background:#fef3c7;color:var(--orange);"><i class="fas fa-clock"></i></div><div><div style="font-size:12px;font-weight:600;">Créneaux</div><div style="font-size:11px;color:var(--muted);">Gérer</div></div></button>
+            <button class="qa-btn" onclick="showPage('patients',null)"><div class="qa-ico" style="background:#dcfce7;color:var(--green);"><i class="fas fa-users"></i></div><div><div style="font-size:12px;font-weight:600;">Patients</div><div style="font-size:11px;color:var(--muted);">Voir tout</div></div></button>
+            <button class="qa-btn" onclick="toggleChat()"><div class="qa-ico" style="background:#f3e8ff;color:var(--purple);"><i class="fas fa-robot"></i></div><div><div style="font-size:12px;font-weight:600;">Chat IA</div><div style="font-size:11px;color:var(--muted);">Assistant</div></div></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="page" id="page-patients">
+      <div style="margin-bottom:20px;"><h2 style="font-size:20px;font-weight:700;">Mes patients</h2></div>
+      <div class="card"><div class="table-wrap" id="patients-table"><div class="empty">Chargement...</div></div></div>
+    </div>
+
+    <!-- RENDEZ-VOUS -->
+    <div class="page" id="page-rendezvous">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 style="font-size:20px;font-weight:700;">Rendez-vous</h2>
+        <button class="btn btn-primary" onclick="openModal('modal-rdv')"><i class="fas fa-plus"></i> Nouveau RDV</button>
+      </div>
+      <div class="card"><div id="rdv-table"><div class="empty">Chargement...</div></div></div>
+    </div>
+
+    <!-- CRÉNEAUX — NOUVEAU -->
+    <div class="page" id="page-creneaux">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div><h2 style="font-size:20px;font-weight:700;">Mes créneaux disponibles</h2><p style="color:var(--muted);font-size:13px;">Les patients verront ces créneaux lors de la prise de RDV</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-creneaux')"><i class="fas fa-plus"></i> Ajouter des créneaux</button>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Créneaux à venir</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="date" id="slots-filter-date" onchange="loadMySlots()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;">
+            <button onclick="document.getElementById('slots-filter-date').value='';loadMySlots();" style="padding:6px 12px;background:#f1f5f9;border:1px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;">Tout afficher</button>
+          </div>
+        </div>
+        <div class="slots-grid" id="slots-list"><div class="empty" style="grid-column:1/-1;">Aucun créneau défini</div></div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="page" id="page-messages">
+      <div style="margin-bottom:18px;"><h2 style="font-size:20px;font-weight:700;">Messages reçus</h2></div>
+      <div class="card">
+        <div id="messages-content"><div class="empty">Aucun message</div></div>
+        <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+          <p style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px;">Répondre à un patient</p>
+          <div style="display:flex;gap:8px;">
+            <input type="number" id="reply-to-id" placeholder="ID du patient" style="width:150px;padding:9px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;">
+            <input type="text" id="reply-content" placeholder="Votre réponse..." style="flex:1;padding:9px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;">
+            <button onclick="sendReply()" class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="page" id="page-notifications">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <h2 style="font-size:20px;font-weight:700;">Notifications</h2>
+        <button onclick="markNotifsRead()" style="padding:7px 14px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:9px;color:var(--primary);font-size:12px;font-weight:600;cursor:pointer;">Tout marquer lu</button>
+      </div>
+      <div class="card"><div id="notifs-content"><div class="empty">Aucune notification</div></div></div>
+    </div>
+
+    <!-- PROFIL — modifiable -->
+    <div class="page" id="page-profil">
+      <div style="margin-bottom:20px;"><h2 style="font-size:20px;font-weight:700;">Mon profil médical</h2></div>
+      <div class="card" id="profil-content"><div class="empty">Chargement...</div></div>
+    </div>
+  </div>
+</main>
+
+<!-- CHATBOT -->
+<button class="chatbot-fab" onclick="toggleChat()"><i class="fas fa-robot"></i></button>
+<div class="chatbot-window" id="chat-window">
+  <div class="chat-hdr">
+    <div class="chat-hico"><i class="fas fa-robot"></i></div>
+    <div><div style="font-weight:700;font-size:14px;">Assistant IA Médical</div><div style="font-size:11px;opacity:.8;">🟢 FR / AR / EN</div></div>
+    <button class="chat-x" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs">
+    <div class="cm cm-bot">👋 Bonjour Docteur ! Je suis votre assistant IA. Posez-moi vos questions en français, arabe ou anglais.</div>
+  </div>
+  <div class="chat-in">
+    <input type="text" id="chat-input" placeholder="Votre message..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="chat-send" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<!-- MODAL RDV -->
+<div class="modal-overlay" id="modal-rdv">
+  <div class="modal">
+    <div class="modal-title">Nouveau Rendez-vous</div>
+    <div class="modal-sub">Planifier un rendez-vous avec un patient</div>
+    <div class="fg"><label>ID du patient</label><input type="number" id="rdv-patient-id" placeholder="Ex: 5"></div>
+    <div class="fg"><label>Date et heure</label><input type="datetime-local" id="rdv-date"></div>
+    <div class="fg"><label>Motif</label><textarea id="rdv-motif" rows="3" placeholder="Motif de la consultation"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-rdv')">Annuler</button>
+      <button class="btn btn-primary" onclick="createRDV()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CRÉNEAUX -->
+<div class="modal-overlay" id="modal-creneaux">
+  <div class="modal">
+    <div class="modal-title">Ajouter des créneaux</div>
+    <div class="modal-sub">Définissez vos disponibilités pour les patients</div>
+    <div class="fg">
+      <label>Date</label>
+      <input type="date" id="slot-date" min="">
+    </div>
+    <div class="fg">
+      <label>Heure de début</label>
+      <input type="time" id="slot-start" value="08:00">
+    </div>
+    <div class="fg">
+      <label>Heure de fin</label>
+      <input type="time" id="slot-end" value="17:00">
+    </div>
+    <div class="fg">
+      <label>Durée par créneau (minutes)</label>
+      <select id="slot-duration">
+        <option value="15">15 min</option>
+        <option value="20">20 min</option>
+        <option value="30" selected>30 min</option>
+        <option value="45">45 min</option>
+        <option value="60">1 heure</option>
+      </select>
+    </div>
+    <div id="slots-preview" style="margin:10px 0;padding:10px;background:#f8faff;border-radius:8px;font-size:12px;color:var(--muted);"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-creneaux')">Annuler</button>
+      <button class="btn btn-primary" onclick="generateSlots()"><i class="fas fa-magic"></i> Générer et enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROFIL EDIT -->
+<div class="modal-overlay" id="modal-profil">
+  <div class="modal">
+    <div class="modal-title">Modifier mon profil</div>
+    <div class="modal-sub">Ces informations sont visibles par les patients</div>
+    <div class="fg"><label>Téléphone</label><input type="tel" id="prof-phone" placeholder="Ex: 0550 000 000"></div>
+    <div class="fg"><label>Hôpital / Clinique</label><input type="text" id="prof-hopital" placeholder="Ex: CHU Tlemcen"></div>
+    <div class="fg"><label>Site web (optionnel)</label><input type="url" id="prof-website" placeholder="https://..."></div>
+    <div class="fg"><label>Biographie</label><textarea id="prof-bio" rows="3" placeholder="Présentez-vous brièvement..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-profil')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveProfile()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let userData = null, token = null, chatOpen = false;
+
+function getH() {
+  return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+}
+
+async function init() {
+  const stored = localStorage.getItem('mediconnect_user');
+  token = localStorage.getItem('mediconnect_token');
+  if (!stored || !token) { window.location.href = '/'; return; }
+  userData = JSON.parse(stored);
+  if (userData.role !== 'Doctor') { window.location.href = '/'; return; }
+
+  // Vérifier le token côté serveur
+  try {
+    const r = await fetch('/me', { headers: getH() });
+    if (!r.ok) { doLogout(); return; }
+    const fresh = await r.json();
+    userData = { ...userData, ...fresh };
+    localStorage.setItem('mediconnect_user', JSON.stringify(userData));
+  } catch(e) {}
+
+  const name = `Dr. ${userData.name} ${userData.surname}`;
+  const ini = userData.name?.[0] || 'D';
+  document.getElementById('welcome-name').textContent = name;
+  document.getElementById('sidebar-name').textContent = name;
+  document.getElementById('top-name').textContent = name;
+  document.getElementById('sidebar-spec').textContent = userData.specialite || 'Médecin';
+  document.getElementById('top-spec').textContent = userData.specialite || 'Médecin';
+  document.getElementById('sidebar-avatar').textContent = ini;
+  document.getElementById('top-avatar').textContent = ini;
+
+  // Date min pour les créneaux
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('slot-date').min = today;
+  document.getElementById('slot-date').value = today;
+
+  loadDashboard();
+  loadCounters();
+}
+
+async function loadDashboard() {
+  try {
+    const [pr, rr, sr] = await Promise.all([
+      fetch(`/doctor/patients/${userData.id}`, { headers: getH() }),
+      fetch(`/doctor/rendezvous/${userData.id}`, { headers: getH() }),
+      fetch(`/doctor/slots/${userData.id}`, { headers: getH() })
+    ]);
+    const patients = pr.ok ? await pr.json() : [];
+    const rdvs = rr.ok ? await rr.json() : [];
+    const slots = sr.ok ? await sr.json() : [];
+    const freeSlots = slots.filter(s => s.est_libre);
+
+    document.getElementById('s1').textContent = patients.length;
+    document.getElementById('s2').textContent = rdvs.length;
+    document.getElementById('s3').textContent = freeSlots.length;
+    document.getElementById('wb-patients').textContent = patients.length;
+    document.getElementById('wb-creneaux').textContent = freeSlots.length;
+    document.getElementById('badge-patients').textContent = patients.length;
+
+    const today = new Date().toDateString();
+    const rdvToday = rdvs.filter(r => new Date(r.date_heure).toDateString() === today);
+    document.getElementById('wb-rdv').textContent = rdvToday.length;
+    renderPatientsList(patients.slice(0, 5));
+    renderPatientsTable(patients);
+    renderAgenda(rdvToday);
+    renderRDVTable(rdvs);
+    drawChart();
+    loadProfil();
+  } catch(e) {
+    document.getElementById('s1').textContent = '0';
+    document.getElementById('wb-patients').textContent = '0';
+    document.getElementById('wb-rdv').textContent = '0';
+    drawChart();
+  }
+}
+
+async function loadCounters() {
+  try {
+    const [nr, mr] = await Promise.all([
+      fetch(`/notifications/${userData.id}`, { headers: getH() }),
+      fetch(`/messages/${userData.id}`, { headers: getH() })
+    ]);
+    if (nr.ok) {
+      const nd = await nr.json();
+      const nc = nd.count || 0;
+      const bn = document.getElementById('badge-notifs');
+      if (nc > 0) { bn.textContent = nc; bn.style.display = 'flex'; } else bn.style.display = 'none';
+      renderNotifications(nd.notifications || []);
+    }
+    if (mr.ok) {
+      const md = await mr.json();
+      const mc = md.count || 0;
+      document.getElementById('s4').textContent = mc;
+      const bm = document.getElementById('badge-msgs');
+      if (mc > 0) { bm.textContent = mc; bm.style.display = 'flex'; } else bm.style.display = 'none';
+      renderMessages(md.messages || []);
+    }
+  } catch(e) {}
+}
+
+// ── RENDER ──────────────────────────────────────────────
+function renderPatientsList(patients) {
+  const el = document.getElementById('patients-list');
+  if (!patients.length) { el.innerHTML = '<div class="empty">Aucun patient</div>'; return; }
+  el.innerHTML = patients.map(p => `
+    <div class="patient-item">
+      <div class="p-avatar">${p.name?.[0]||'P'}${p.surname?.[0]||''}</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${p.name} ${p.surname}</div><div style="font-size:11px;color:var(--muted);">${p.wilaya||''}</div></div>
+      <span class="badge badge-blue">Patient</span>
+    </div>`).join('');
+}
+
+function renderPatientsTable(patients) {
+  const el = document.getElementById('patients-table');
+  if (!patients.length) { el.innerHTML = '<div class="empty">Aucun patient</div>'; return; }
+  el.innerHTML = `<table>
+    <thead><tr><th>Patient</th><th>Email</th><th>Wilaya</th></tr></thead>
+    <tbody>${patients.map(p => `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="uc-avatar">${p.name[0]}${p.surname?.[0]||''}</div><div style="font-size:13px;font-weight:600;">${p.name} ${p.surname}</div></div></td>
+      <td style="color:var(--muted);">${p.email||'—'}</td>
+      <td>${p.wilaya||'—'}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function renderAgenda(rdvs) {
+  const el = document.getElementById('agenda-list');
+  if (!rdvs.length) { el.innerHTML = '<div class="empty">Aucun RDV aujourd\'hui</div>'; return; }
+  const colors = ['#2563eb','#06b6d4','#10b981','#f59e0b','#ef4444'];
+  el.innerHTML = rdvs.map((r,i) => `
+    <div class="agenda-item">
+      <div class="agenda-time">${new Date(r.date_heure).toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="agenda-dot" style="background:${colors[i%5]};"></div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${r.patient_name||'Patient'}</div><div style="font-size:11px;color:var(--muted);">${r.motif||'Consultation'}</div></div>
+      <span class="badge badge-blue">${r.statut||'prévu'}</span>
+    </div>`).join('');
+}
+
+function renderRDVTable(rdvs) {
+  const el = document.getElementById('rdv-table');
+  if (!rdvs.length) { el.innerHTML = '<div class="empty">Aucun rendez-vous</div>'; return; }
+  el.innerHTML = `<table>
+    <thead><tr><th>Date & Heure</th><th>Patient</th><th>Motif</th><th>Statut</th></tr></thead>
+    <tbody>${rdvs.map(r => `<tr>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;">${new Date(r.date_heure).toLocaleString('fr')}</td>
+      <td style="font-weight:600;">${r.patient_name||'—'}</td>
+      <td style="color:var(--muted);">${r.motif||'—'}</td>
+      <td><span class="badge badge-blue">${r.statut||'prévu'}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function renderNotifications(notifs) {
+  const el = document.getElementById('notifs-content');
+  if (!notifs.length) { el.innerHTML = '<div class="empty">Aucune notification</div>'; return; }
+  const iconMap = { success:['fas fa-check-circle','#dcfce7','#16a34a'], info:['fas fa-info-circle','#dbeafe','#2563eb'], message:['fas fa-comment','#f3e8ff','#7c3aed'], error:['fas fa-exclamation-circle','#fee2e2','#dc2626'] };
+  el.innerHTML = notifs.map(n => {
+    const [ico, bg, col] = iconMap[n.type] || iconMap.info;
+    return `<div class="notif-item">
+      <div style="width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:${bg};color:${col};"><i class="${ico}" style="font-size:16px;"></i></div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${n.message}</div><div style="font-size:11px;color:var(--muted);">${n.created_at?new Date(n.created_at).toLocaleString('fr'):''}</div></div>
+      ${!n.is_read?'<div style="width:8px;height:8px;background:var(--primary);border-radius:50%;margin-top:4px;flex-shrink:0;"></div>':''}
+    </div>`;
+  }).join('');
+}
+
+function renderMessages(msgs) {
+  const el = document.getElementById('messages-content');
+  if (!msgs.length) { el.innerHTML = '<div class="empty">Aucun message</div>'; return; }
+  el.innerHTML = `<div class="msg-list">${msgs.map(m => `
+    <div class="msg-item">
+      <div class="msg-avatar">${(m.sender_name||'?')[0]}</div>
+      <div class="msg-bubble">
+        <div class="msg-sender">${m.sender_name||'—'} <span style="font-weight:400;color:var(--muted);">(ID: ${m.sender_id})</span></div>
+        <div class="msg-content">${m.content}</div>
+        <div class="msg-time">${m.created_at?new Date(m.created_at).toLocaleString('fr'):''}</div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+async function markNotifsRead() {
+  try {
+    await fetch(`/notifications/read/${userData.id}`, { method:'PUT', headers: getH() });
+    document.getElementById('badge-notifs').style.display = 'none';
+    loadCounters();
+  } catch(e) {}
+}
+
+async function sendReply() {
+  const receiverId = parseInt(document.getElementById('reply-to-id').value);
+  const content = document.getElementById('reply-content').value.trim();
+  if (!receiverId || !content) { alert('Saisissez l\'ID du patient et votre message.'); return; }
+  try {
+    const r = await fetch('/messages', { method:'POST', headers: getH(), body: JSON.stringify({ receiver_id: receiverId, content }) });
+    if (r.ok) { document.getElementById('reply-content').value = ''; alert('✅ Message envoyé !'); }
+    else { const err = await r.json(); alert(err.detail || 'Erreur'); }
+  } catch(e) { alert('Erreur de connexion'); }
+}
+
+// ── PROFIL ──────────────────────────────────────────────
+async function loadProfil() {
+  try {
+    const r = await fetch(`/doctor/profile/${userData.id}`, { headers: getH() });
+    if (!r.ok) throw new Error();
+    const doc = await r.json();
+    document.getElementById('profil-content').innerHTML = `
+      <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;">
+        <div style="width:80px;height:80px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:30px;color:white;font-weight:700;flex-shrink:0;">${doc.name?.[0]||'D'}</div>
+        <div style="flex:1;">
+          <div style="font-size:20px;font-weight:700;">Dr. ${doc.name} ${doc.surname}</div>
+          <div style="color:var(--muted);margin-top:4px;font-size:13px;">${doc.specialite||'Médecin'} · ${doc.wilaya||''}</div>
+          <div style="color:var(--muted);font-size:13px;">${doc.email}</div>
+          ${doc.hopital?`<div style="margin-top:4px;font-size:13px;"><i class="fas fa-hospital" style="margin-right:5px;color:var(--primary);"></i>${doc.hopital}</div>`:''}
+          ${doc.phone?`<div style="margin-top:4px;font-size:13px;"><i class="fas fa-phone" style="margin-right:5px;color:var(--green);"></i>${doc.phone}</div>`:''}
+          ${doc.bio?`<div style="margin-top:10px;font-size:13px;line-height:1.6;color:var(--text);">${doc.bio}</div>`:''}
+        </div>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+        <button class="btn btn-primary" onclick="openEditProfile(${JSON.stringify(doc).replace(/"/g,'&quot;')})"><i class="fas fa-edit"></i> Modifier mon profil</button>
+      </div>`;
+  } catch(e) {
+    document.getElementById('profil-content').innerHTML = `
+      <div class="empty">Impossible de charger le profil.<br><button class="btn btn-primary" style="margin-top:12px;" onclick="openModal('modal-profil')"><i class="fas fa-edit"></i> Compléter mon profil</button></div>`;
+  }
+}
+
+function openEditProfile(doc) {
+  document.getElementById('prof-phone').value = doc.phone || '';
+  document.getElementById('prof-hopital').value = doc.hopital || '';
+  document.getElementById('prof-website').value = doc.website || '';
+  document.getElementById('prof-bio').value = doc.bio || '';
+  openModal('modal-profil');
+}
+
+async function saveProfile() {
+  const body = {
+    phone: document.getElementById('prof-phone').value,
+    hopital: document.getElementById('prof-hopital').value,
+    website: document.getElementById('prof-website').value,
+    bio: document.getElementById('prof-bio').value,
+    specialite: userData.specialite
+  };
+  try {
+    const r = await fetch(`/doctor/profile/${userData.id}`, { method:'PUT', headers: getH(), body: JSON.stringify(body) });
+    if (r.ok) { closeModal('modal-profil'); loadProfil(); alert('✅ Profil mis à jour !'); }
+    else { const err = await r.json(); alert(err.detail || 'Erreur'); }
+  } catch(e) { alert('Erreur de connexion'); }
+}
+
+// ── CRÉNEAUX ─────────────────────────────────────────────
+async function loadMySlots() {
+  const filterDate = document.getElementById('slots-filter-date').value;
+  const url = filterDate
+    ? `/doctor/slots/${userData.id}?date=${filterDate}`
+    : `/doctor/slots/${userData.id}`;
+  try {
+    const r = await fetch(url, { headers: getH() });
+    const slots = r.ok ? await r.json() : [];
+    const el = document.getElementById('slots-list');
+    if (!slots.length) { el.innerHTML = '<div class="empty" style="grid-column:1/-1;">Aucun créneau pour cette date</div>'; return; }
+    el.innerHTML = slots.map(s => {
+      const dt = new Date(s.date_heure);
+      const dateStr = dt.toLocaleDateString('fr', { day:'2-digit', month:'short' });
+      const timeStr = dt.toLocaleTimeString('fr', { hour:'2-digit', minute:'2-digit' });
+      return `<div class="slot-item ${s.est_libre?'free':'busy'}">
+        <span class="slot-time">${dateStr} ${timeStr}</span>
+        <span style="font-size:10px;font-weight:600;color:${s.est_libre?'#16a34a':'#dc2626'};">${s.est_libre?'Libre':'Occupé'}</span>
+        ${s.est_libre?`<button class="slot-del" onclick="deleteSlot(${s.id})" title="Supprimer"><i class="fas fa-times" style="font-size:10px;"></i></button>`:'<span style="width:22px;"></span>'}
+      </div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+async function deleteSlot(slotId) {
+  if (!confirm('Supprimer ce créneau ?')) return;
+  try {
+    await fetch(`/doctor/slots/${slotId}`, { method:'DELETE', headers: getH() });
+    loadMySlots();
+    loadDashboard();
+  } catch(e) {}
+}
+
+function previewSlots() {
+  const date = document.getElementById('slot-date').value;
+  const start = document.getElementById('slot-start').value;
+  const end = document.getElementById('slot-end').value;
+  const dur = parseInt(document.getElementById('slot-duration').value);
+  if (!date || !start || !end) { document.getElementById('slots-preview').textContent = ''; return; }
+  const slots = buildSlotsArray(date, start, end, dur);
+  document.getElementById('slots-preview').innerHTML = `<strong>${slots.length} créneau(x) seront créés :</strong> ${slots.map(s => new Date(s.date_heure).toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'})).join(' · ')}`;
+}
+
+function buildSlotsArray(date, start, end, dur) {
+  const slots = [];
+  let [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  const endMins = eh * 60 + em;
+  while (sh * 60 + sm + dur <= endMins) {
+    const hh = String(sh).padStart(2,'0'), mm = String(sm).padStart(2,'0');
+    slots.push({ date_heure: `${date}T${hh}:${mm}:00`, duree_minutes: dur });
+    sm += dur;
+    if (sm >= 60) { sh += Math.floor(sm/60); sm = sm%60; }
+  }
+  return slots;
+}
+
+async function generateSlots() {
+  const date = document.getElementById('slot-date').value;
+  const start = document.getElementById('slot-start').value;
+  const end = document.getElementById('slot-end').value;
+  const dur = parseInt(document.getElementById('slot-duration').value);
+  if (!date || !start || !end) { alert('Remplissez tous les champs.'); return; }
+  const slots = buildSlotsArray(date, start, end, dur);
+  if (!slots.length) { alert('Aucun créneau possible avec ces paramètres.'); return; }
+  try {
+    const r = await fetch('/doctor/slots', { method:'POST', headers: getH(), body: JSON.stringify({ slots }) });
+    if (r.ok) {
+      const res = await r.json();
+      closeModal('modal-creneaux');
+      loadMySlots();
+      loadDashboard();
+      alert(`✅ ${res.message}`);
+    } else {
+      const err = await r.json();
+      alert(err.detail || 'Erreur');
+    }
+  } catch(e) { alert('Erreur de connexion'); }
+}
+
+// ── RDV ──────────────────────────────────────────────────
+async function createRDV() {
+  const body = {
+    medecin_id: userData.id,
+    patient_id: parseInt(document.getElementById('rdv-patient-id').value),
+    date_heure: document.getElementById('rdv-date').value,
+    motif: document.getElementById('rdv-motif').value
+  };
+  if (!body.patient_id || !body.date_heure) { alert('Remplissez l\'ID patient et la date.'); return; }
+  try {
+    const r = await fetch('/doctor/rendezvous', { method:'POST', headers: getH(), body: JSON.stringify(body) });
+    if (r.ok) { closeModal('modal-rdv'); loadDashboard(); alert('✅ Rendez-vous créé !'); }
+    else { const err = await r.json(); alert(err.detail || 'Erreur'); }
+  } catch(e) { alert('Erreur de connexion'); }
+}
+
+// ── NAVIGATION ────────────────────────────────────────────
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const titles = { dashboard:'Tableau de bord', patients:'Mes patients', rendezvous:'Rendez-vous', creneaux:'Mes créneaux', messages:'Messages', notifications:'Notifications', profil:'Mon profil' };
+  document.getElementById('page-title').textContent = titles[name] || name;
+  if (name === 'creneaux') loadMySlots();
+  if (name === 'messages') loadCounters();
+  if (name === 'notifications') loadCounters();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); if(id==='modal-creneaux') previewSlots(); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+['slot-date','slot-start','slot-end','slot-duration'].forEach(id => { const el = document.getElementById(id); if(el) el.addEventListener('change', previewSlots); });
+
+// ── CHART ─────────────────────────────────────────────────
+function drawChart() {
+  const ctx = document.getElementById('activityChart').getContext('2d');
+  new Chart(ctx, {
+    type:'line',
+    data:{ labels:['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'], datasets:[
+      { label:'Consultations', data:[8,12,6,15,10,4,2], borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,.1)', tension:.4, fill:true, pointRadius:4, pointBackgroundColor:'#2563eb' },
+      { label:'Créneaux', data:[10,14,8,16,12,6,4], borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.08)', tension:.4, fill:true, pointRadius:4, pointBackgroundColor:'#10b981' }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ family:'DM Sans' }, boxWidth:10, color:'#64748b' } } }, scales:{ y:{ beginAtZero:true, grid:{ color:'rgba(0,0,0,.04)' }, ticks:{ color:'#94a3b8' } }, x:{ grid:{ display:false }, ticks:{ color:'#94a3b8' } } } }
+  });
+}
+
+// ── CHATBOT ────────────────────────────────────────────────
+function toggleChat() { chatOpen=!chatOpen; document.getElementById('chat-window').classList.toggle('open',chatOpen); }
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim(); if(!msg) return;
+  input.value='';
+  addMsg(msg,'user');
+  try {
+    const r = await fetch('/chat', { method:'POST', headers: getH(), body: JSON.stringify({ message:msg, patient_id:null }) });
+    const d = await r.json();
+    addMsg(d.reply,'bot');
+  } catch(e) { addMsg('Erreur de connexion.','bot'); }
+}
+
+function addMsg(text,type) {
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');
+  div.className=`cm cm-${type}`;
+  div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+async function doLogout() {
+  localStorage.removeItem('mediconnect_user');
+  localStorage.removeItem('mediconnect_token');
+  window.location.href='/';
+}
+
+init();
+</script>
+</body>
+</html>

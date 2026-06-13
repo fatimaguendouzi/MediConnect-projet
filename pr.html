@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediConnect — Rendez-vous médicaux en ligne</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { font-family:'Plus Jakarta Sans',sans-serif; }
+.animate-fade-in { animation:fadeIn 0.25s ease-out; }
+@keyframes fadeIn { from{opacity:0;transform:scale(0.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)} }
+@keyframes slideUp { from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)} }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)} }
+@keyframes pulse-ring { 0%{box-shadow:0 0 0 0 rgba(59,130,246,.4)}70%{box-shadow:0 0 0 10px rgba(59,130,246,0)}100%{box-shadow:0 0 0 0 rgba(59,130,246,0)} }
+@keyframes badgePulse { 0%,100%{transform:scale(1)}50%{transform:scale(1.15)} }
+@keyframes spin { to{transform:rotate(360deg)} }
+@keyframes sectionReveal { from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)} }
+
+/* CHATBOT */
+.chatbot-container { position:fixed;bottom:24px;right:24px;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:12px; }
+.chatbot-window { width:420px;height:540px;background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.15),0 4px 20px rgba(59,130,246,.1);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(59,130,246,.1);animation:slideUp 0.3s ease-out; }
+.chat-header { background:linear-gradient(135deg,#1d4ed8,#2563eb,#3b82f6);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0; }
+.lang-bar { background:#f0f7ff;border-bottom:1px solid #dbeafe;padding:8px 16px;display:flex;align-items:center;gap:8px;flex-shrink:0; }
+.lang-pill { padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;border:1.5px solid #dbeafe;background:#fff;color:#64748b; }
+.lang-pill.active { background:#2563eb;border-color:#2563eb;color:#fff; }
+.chat-messages { flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f8faff;scroll-behavior:smooth; }
+.chat-messages::-webkit-scrollbar { width:4px; }
+.chat-messages::-webkit-scrollbar-thumb { background:#dbeafe;border-radius:4px; }
+.message { animation:slideUp 0.25s ease-out;max-width:88%; }
+.message-bot { align-self:flex-start;display:flex;gap:8px;align-items:flex-end; }
+.message-user { align-self:flex-end; }
+.bot-avatar { width:30px;height:30px;min-width:30px;background:linear-gradient(135deg,#2563eb,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:13px; }
+.message-content { padding:10px 14px;border-radius:18px;line-height:1.55;font-size:13px; }
+.message-bot .message-content { background:#fff;color:#1e293b;border:1px solid #e2e8f0;border-bottom-left-radius:4px; }
+.message-user .message-content { background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border-bottom-right-radius:4px; }
+.symptom-grid { display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px; }
+.symptom-btn { background:#fff;border:1px solid #ddd;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;color:#334155;transition:all .15s;font-family:'Plus Jakarta Sans',sans-serif; }
+.symptom-btn:hover { background:#eff6ff;border-color:#93c5fd; }
+.symptom-btn.selected { border-color:#2563eb;background:#eff6ff;color:#1d4ed8;font-weight:600; }
+.confirm-btn { margin-top:10px;width:100%;padding:9px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-size:13px;cursor:pointer;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif; }
+.confirm-btn:disabled { background:#93c5fd;cursor:default; }
+.doctor-card { background:#fff;border:1px solid #e0f2fe;border-radius:12px;padding:10px 12px;margin-top:7px;transition:all .2s; }
+.doc-avatar { width:38px;height:38px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+.book-btn { margin-top:8px;width:100%;padding:7px 10px;border-radius:9px;border:none;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-size:12px;cursor:pointer;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s; }
+.book-btn:hover { opacity:.9;transform:translateY(-1px); }
+.typing-bubble { align-self:flex-start;display:flex;gap:8px;align-items:flex-end; }
+.typing-dots { display:flex;gap:4px;padding:12px 16px;background:#fff;border-radius:18px;border:1px solid #e2e8f0;border-bottom-left-radius:4px; }
+.typing-dot { width:7px;height:7px;background:#93c5fd;border-radius:50%;animation:bounce 1.2s infinite; }
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+.chat-input-area { padding:12px 14px;background:#fff;border-top:1px solid #f1f5f9;flex-shrink:0; }
+.chat-input-wrap { display:flex;gap:8px;align-items:center;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:50px;padding:6px 6px 6px 16px; }
+.chat-input-wrap:focus-within { border-color:#3b82f6;background:#fff; }
+#userInput { flex:1;border:none;background:transparent;outline:none;font-size:13px;color:#1e293b;font-family:'Plus Jakarta Sans',sans-serif; }
+.send-btn { width:36px;height:36px;min-width:36px;background:linear-gradient(135deg,#2563eb,#3b82f6);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:all .2s; }
+.send-btn:hover { transform:scale(1.05); }
+.chatbot-toggle { width:58px;height:58px;position:relative;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 20px rgba(59,130,246,.45);transition:all .3s;animation:pulse-ring 2.5s infinite;border:none; }
+.chatbot-toggle.open { background:linear-gradient(135deg,#dc2626,#ef4444);animation:none; }
+.notif-badge { position:absolute;top:-3px;right:-3px;background:#ef4444;color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid #fff;animation:badgePulse 2s infinite; }
+
+/* LOCK SCREEN */
+.chat-lock-screen { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;background:linear-gradient(160deg,#f0f7ff,#e8f0fe);text-align:center; }
+.lock-icon-ring { width:72px;height:72px;background:linear-gradient(135deg,#2563eb,#60a5fa);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:16px; }
+.lock-icon-ring i { font-size:28px;color:#fff; }
+
+/* SEARCH DROPDOWN */
+.search-dropdown { position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.12);z-index:200;max-height:300px;overflow-y:auto;display:none; }
+.search-dropdown.open { display:block;animation:slideUp .2s ease-out; }
+.search-dr-item { display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .15s;border-bottom:1px solid #f1f5f9; }
+.search-dr-item:last-child { border:none; }
+.search-dr-item:hover { background:#f8faff; }
+.search-dr-avatar { width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#2563eb;flex-shrink:0; }
+
+/* PROFILE */
+.profile-overlay { position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:16px; }
+.profile-card { background:#fff;border-radius:28px;max-width:440px;width:100%;box-shadow:0 24px 70px rgba(0,0,0,.18);animation:fadeIn 0.28s ease-out;overflow:hidden; }
+.profile-banner { background:linear-gradient(135deg,#1d4ed8,#2563eb,#3b82f6);padding:28px 28px 56px;position:relative; }
+.profile-banner::after { content:'';position:absolute;bottom:-1px;left:0;right:0;height:32px;background:#fff;border-radius:28px 28px 0 0; }
+.profile-avatar-ring { position:absolute;bottom:-36px;left:50%;transform:translateX(-50%);width:72px;height:72px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(37,99,235,.25);z-index:1; }
+.profile-avatar-inner { width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#60a5fa);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800; }
+.profile-info-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px; }
+.profile-info-item { background:#f8faff;border-radius:12px;padding:12px 14px; }
+.profile-info-label { font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px; }
+.profile-info-value { font-size:13px;font-weight:600;color:#1e293b; }
+.user-pill { display:flex;align-items:center;gap:8px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:50px;padding:6px 14px 6px 6px;cursor:pointer;transition:all .2s; }
+.user-pill:hover { background:#dbeafe; }
+.user-pill-avatar { width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#3b82f6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700; }
+.info-section { scroll-margin-top:80px;display:none; }
+.info-section.visible { display:block;animation:sectionReveal 0.4s ease-out; }
+@media(max-width:640px){.chatbot-window{width:calc(100vw - 20px);height:calc(100vh - 120px)}}
+</style>
+</head>
+<body class="bg-gray-50">
+
+<!-- HEADER -->
+<header class="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-100">
+  <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
+        <i class="fas fa-heartbeat text-white text-sm"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold text-blue-900 leading-none">MediConnect</h1>
+        <p class="text-xs text-gray-400 font-medium">Rendez-vous médicaux en ligne</p>
+      </div>
+    </div>
+    <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-gray-500">
+      <a href="#" class="text-blue-600">Accueil</a>
+      <div id="navAuthArea">
+        <button id="btnConnecter" class="bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700 transition">Se connecter</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="bg-white py-16">
+  <div class="container mx-auto px-6 flex flex-col md:flex-row items-center gap-10">
+    <div class="md:w-1/2">
+      <span class="inline-block bg-blue-50 text-blue-600 text-xs font-bold px-3 py-1.5 rounded-full mb-4">🇩🇿 Plateforme Algérienne de Santé</span>
+      <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-5 leading-tight">
+        Simplifiez votre santé.<br>
+        <span class="text-blue-600">Prenez rendez-vous</span><br>
+        en ligne, partout.
+      </h2>
+      <p class="text-gray-500 text-base mb-8">Trouvez le bon médecin par wilaya et spécialité.</p>
+      <div class="flex gap-3 flex-wrap">
+        <button id="btnConnecter2" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-200">Commencer maintenant</button>
+        <button onclick="scrollToInfo()" class="border border-gray-200 text-gray-600 px-6 py-3 rounded-xl font-semibold hover:bg-gray-50 transition">En savoir plus</button>
+      </div>
+    </div>
+    <div class="md:w-1/2">
+      <img src="https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&w=800&q=80" alt="Médecin" class="rounded-2xl shadow-2xl w-full object-cover">
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH — Real doctors from DB -->
+<section class="container mx-auto px-6 -mt-6 relative z-20 mb-16">
+  <div class="bg-white p-5 rounded-2xl shadow-xl border border-gray-100">
+    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Rechercher un médecin</p>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
+      <div class="relative md:col-span-2">
+        <input type="text" id="searchQuery" placeholder="Nom ou spécialité (ex: cardiologue, pied...)"
+          class="w-full border border-gray-200 rounded-xl p-3 bg-gray-50 text-sm text-gray-700 outline-none focus:border-blue-400"
+          oninput="liveSearch()" autocomplete="off">
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+      <select id="searchWilaya" onchange="liveSearch()" class="border border-gray-200 rounded-xl p-3 bg-gray-50 text-sm text-gray-700 outline-none focus:border-blue-400">
+        <option value="">Wilaya</option>
+        <option>Tlemcen</option><option>Alger</option><option>Oran</option>
+        <option>Constantine</option><option>Béjaïa</option><option>Blida</option>
+        <option>Annaba</option><option>Sétif</option><option>Batna</option>
+      </select>
+      <select id="searchSpec" onchange="liveSearch()" class="border border-gray-200 rounded-xl p-3 bg-gray-50 text-sm text-gray-700 outline-none focus:border-blue-400">
+        <option value="">Spécialité</option>
+        <option>Cardiologie</option><option>Neurologie</option><option>Ophtalmologie</option>
+        <option>Dermatologie</option><option>Pédiatrie</option><option>Gynécologie</option>
+        <option>Orthopédie</option><option>Rhumatologie</option><option>Gastro-entérologie</option>
+        <option>Pneumologie</option><option>ORL</option><option>Médecine générale</option>
+        <option>Dentiste</option>
+      </select>
+    </div>
+    <!-- Search results -->
+    <div id="searchResults" class="hidden mt-4 space-y-2 max-h-56 overflow-y-auto"></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="container mx-auto px-6 py-16">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white p-7 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition text-center">
+      <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-calendar-days text-blue-500 text-xl"></i></div>
+      <h3 class="font-bold text-gray-800 mb-1">Disponible 24h/24</h3>
+      <p class="text-gray-400 text-sm">Prenez rendez-vous à tout moment.</p>
+    </div>
+    <div class="bg-white p-7 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition text-center">
+      <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-location-dot text-blue-500 text-xl"></i></div>
+      <h3 class="font-bold text-gray-800 mb-1">Par wilaya & spécialité</h3>
+      <p class="text-gray-400 text-sm">Toutes les 58 wilayas d'Algérie.</p>
+    </div>
+    <div class="bg-white p-7 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition text-center">
+      <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-shield-halved text-blue-500 text-xl"></i></div>
+      <h3 class="font-bold text-gray-800 mb-1">Sécurisé & privé</h3>
+      <p class="text-gray-400 text-sm">Vos données médicales sont protégées.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EN SAVOIR PLUS -->
+<section id="infoSection" class="info-section bg-white py-20 border-t border-gray-100">
+  <div class="container mx-auto px-6">
+    <div class="text-center mb-14">
+      <span class="inline-block bg-blue-50 text-blue-600 text-xs font-bold px-3 py-1.5 rounded-full mb-4">Comment ça marche ?</span>
+      <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Votre santé en 4 étapes simples</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="bg-blue-50 rounded-2xl p-7 relative"><div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-blue-200"><i class="fas fa-user-plus text-white text-lg"></i></div><span class="absolute top-5 right-5 text-4xl font-extrabold text-blue-100">01</span><h3 class="font-extrabold text-gray-900 mb-2">Créez un compte</h3><p class="text-gray-500 text-sm">Inscrivez-vous avec votre email et votre wilaya.</p></div>
+      <div class="bg-green-50 rounded-2xl p-7 relative"><div class="w-12 h-12 bg-green-600 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-green-200"><i class="fas fa-robot text-white text-lg"></i></div><span class="absolute top-5 right-5 text-4xl font-extrabold text-green-100">02</span><h3 class="font-extrabold text-gray-900 mb-2">Décrivez vos symptômes</h3><p class="text-gray-500 text-sm">MediBot oriente vers le bon spécialiste.</p></div>
+      <div class="bg-purple-50 rounded-2xl p-7 relative"><div class="w-12 h-12 bg-purple-600 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-purple-200"><i class="fas fa-map-marker-alt text-white text-lg"></i></div><span class="absolute top-5 right-5 text-4xl font-extrabold text-purple-100">03</span><h3 class="font-extrabold text-gray-900 mb-2">Trouvez un médecin proche</h3><p class="text-gray-500 text-sm">Consultez les médecins disponibles près de chez vous.</p></div>
+      <div class="bg-orange-50 rounded-2xl p-7 relative"><div class="w-12 h-12 bg-orange-500 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-orange-200"><i class="fas fa-calendar-check text-white text-lg"></i></div><span class="absolute top-5 right-5 text-4xl font-extrabold text-orange-100">04</span><h3 class="font-extrabold text-gray-900 mb-2">Confirmez le rendez-vous</h3><p class="text-gray-500 text-sm">Choisissez date et créneau, confirmez en un clic.</p></div>
+    </div>
+    <div class="mt-12 bg-gradient-to-r from-blue-600 to-blue-500 rounded-2xl p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div><h3 class="text-white text-xl font-extrabold mb-1">Prêt à commencer ?</h3><p class="text-blue-100 text-sm">Créez votre compte gratuitement dès aujourd'hui.</p></div>
+      <button id="btnEnSavoirPlusStart" class="bg-white text-blue-600 px-7 py-3 rounded-xl font-bold hover:bg-blue-50 transition whitespace-nowrap shadow-lg">Créer un compte</button>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL AUTH -->
+<div id="modalAuth" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden backdrop-blur-sm p-4">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 relative animate-fade-in max-h-[90vh] overflow-y-auto">
+    <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 transition"><i class="fas fa-times text-sm"></i></button>
+
+    <!-- TABS -->
+    <div id="tabSwitcher" class="flex bg-gray-100 rounded-2xl p-1 mb-6">
+      <button id="tabInscription" onclick="switchTab('inscription')" class="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all bg-blue-600 text-white shadow-sm">S'inscrire</button>
+      <button id="tabConnexion" onclick="switchTab('connexion')" class="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all text-gray-500 hover:text-gray-700">Se connecter</button>
+    </div>
+
+    <!-- DÉJÀ CONNECTÉ -->
+    <div id="panneauDejaConnecte" class="hidden text-center py-4">
+      <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-user-check text-blue-500 text-3xl"></i></div>
+      <h3 class="text-xl font-extrabold text-gray-900 mb-2">Vous êtes déjà connecté</h3>
+      <p id="dejaConnecteMsg" class="text-gray-400 text-sm mb-6"></p>
+      <button onclick="goToDashboard()" class="w-full bg-blue-600 text-white py-3.5 rounded-2xl font-bold hover:bg-blue-700 transition mb-3"><i class="fas fa-th-large mr-2"></i>Accéder à mon espace</button>
+      <button onclick="closeModal()" class="w-full border border-gray-200 text-gray-500 py-3 rounded-2xl font-semibold hover:bg-gray-50 transition text-sm">Fermer</button>
+    </div>
+
+    <!-- CONNEXION -->
+    <div id="panneauConnexion" class="hidden">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3"><i class="fas fa-user text-white text-xl"></i></div>
+        <h2 class="text-2xl font-extrabold text-gray-900">Bon retour !</h2>
+        <p class="text-gray-400 text-sm mt-1">Connectez-vous à votre compte</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Email *</label>
+          <input type="email" id="loginEmail" placeholder="exemple@gmail.com" class="w-full border border-gray-200 p-3.5 rounded-xl text-sm outline-none focus:border-blue-500 transition">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Mot de passe *</label>
+          <div class="relative">
+            <input type="password" id="loginPassword" placeholder="••••••••" class="w-full border border-gray-200 p-3.5 rounded-xl text-sm outline-none focus:border-blue-500 transition pr-12">
+            <button type="button" onclick="toggleLoginMdp()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"><i class="fas fa-eye-slash text-sm" id="loginEyeIcon"></i></button>
+          </div>
+        </div>
+      </div>
+      <p id="errLogin" class="text-red-500 text-xs mt-2 hidden"><i class="fas fa-circle-exclamation mr-1"></i>البريد أو كلمة المرور غير صحيحة</p>
+      <button id="btnLogin" class="w-full bg-blue-600 text-white py-3.5 rounded-2xl mt-5 font-bold hover:bg-blue-700 transition">Se connecter</button>
+      <div class="text-center mt-4">
+        <p class="text-gray-400 text-sm">Pas encore de compte ? <button onclick="switchTab('inscription')" class="text-blue-600 font-bold hover:underline">S'inscrire</button></p>
+      </div>
+    </div>
+
+    <!-- STEP 1 — RÔLE -->
+    <div id="step1">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3"><i class="fas fa-heartbeat text-white text-xl"></i></div>
+        <h2 class="text-2xl font-extrabold text-gray-900">Rejoindre MediConnect</h2>
+        <p class="text-gray-400 text-sm mt-1">Votre santé, simplifiée</p>
+      </div>
+      <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">Vous êtes *</p>
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <button type="button" onclick="selectRole('Patient')" id="rolePatient" class="role-btn flex flex-col items-center gap-2 p-3 border-2 border-blue-500 bg-blue-50 rounded-xl transition">
+          <i class="fas fa-user text-blue-600 text-lg"></i><span class="text-xs font-bold text-blue-700">Patient</span>
+        </button>
+        <button type="button" onclick="selectRole('Doctor')" id="roleDoctor" class="role-btn flex flex-col items-center gap-2 p-3 border-2 border-gray-200 rounded-xl hover:border-blue-400 transition">
+          <i class="fas fa-user-md text-gray-500 text-lg"></i><span class="text-xs font-bold text-gray-600">Médecin</span>
+        </button>
+        <button type="button" onclick="selectRole('Admin')" id="roleAdmin" class="role-btn flex flex-col items-center gap-2 p-3 border-2 border-gray-200 rounded-xl hover:border-blue-400 transition">
+          <i class="fas fa-shield-halved text-gray-500 text-lg"></i><span class="text-xs font-bold text-gray-600">Admin</span>
+        </button>
+      </div>
+      <p id="errRole" class="text-red-500 text-xs mb-3 hidden">Veuillez sélectionner votre rôle</p>
+      <button id="btnAllerEtape2" class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-2xl hover:bg-blue-700 transition">Continuer</button>
+    </div>
+
+    <!-- STEP 2 — EMAIL + WILAYA -->
+    <div id="step2" class="hidden">
+      <button id="btnRetourStep1" class="flex items-center gap-2 text-gray-400 hover:text-blue-600 text-sm mb-5 font-semibold"><i class="fas fa-arrow-left text-xs"></i> Retour</button>
+      <h3 class="text-xl font-bold text-gray-900 mb-5">Vos informations de base</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Email *</label>
+          <input type="email" id="emailInput" placeholder="exemple@gmail.com" class="w-full border border-gray-200 p-3.5 rounded-xl text-sm outline-none focus:border-blue-500 transition">
+          <p id="errEmail" class="text-red-500 text-xs mt-1 hidden">L'adresse doit contenir un @</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Wilaya *</label>
+          <select id="wilayaInput" class="w-full border border-gray-200 p-3.5 rounded-xl text-sm outline-none focus:border-blue-500 bg-white">
+            <option value="">Choisir une wilaya</option>
+            <option>01 - Adrar</option><option>02 - Chlef</option><option>03 - Laghouat</option><option>04 - Oum El Bouaghi</option><option>05 - Batna</option><option>06 - Béjaïa</option><option>07 - Biskra</option><option>08 - Béchar</option><option>09 - Blida</option><option>10 - Bouira</option><option>11 - Tamanrasset</option><option>12 - Tébessa</option><option>13 - Tlemcen</option><option>14 - Tiaret</option><option>15 - Tizi Ouzou</option><option>16 - Alger</option><option>17 - Djelfa</option><option>18 - Jijel</option><option>19 - Sétif</option><option>20 - Saïda</option><option>21 - Skikda</option><option>22 - Sidi Bel Abbès</option><option>23 - Annaba</option><option>24 - Guelma</option><option>25 - Constantine</option><option>26 - Médéa</option><option>27 - Mostaganem</option><option>28 - M'Sila</option><option>29 - Mascara</option><option>30 - Ouargla</option><option>31 - Oran</option><option>32 - El Bayadh</option><option>33 - Illizi</option><option>34 - Bordj Bou Arreridj</option><option>35 - Boumerdès</option><option>36 - El Tarf</option><option>37 - Tindouf</option><option>38 - Tissemsilt</option><option>39 - El Oued</option><option>40 - Khenchela</option><option>41 - Souk Ahras</option><option>42 - Tipaza</option><option>43 - Mila</option><option>44 - Aïn Defla</option><option>45 - Naâma</option><option>46 - Aïn Témouchent</option><option>47 - Ghardaïa</option><option>48 - Relizane</option>
+          </select>
+        </div>
+        <!-- ✅ DOCTOR SPECIALITY — Required -->
+        <div id="specialiteGroup" class="hidden">
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Spécialité médicale * <span class="text-red-500">(obligatoire pour les médecins)</span></label>
+          <select id="specialiteInput" class="w-full border border-gray-200 p-3.5 rounded-xl text-sm outline-none focus:border-blue-500 bg-white">
+            <option value="">Choisir votre spécialité</option>
+            <option>Cardiologie</option>
+            <option>Neurologie</option>
+            <option>Ophtalmologie</option>
+            <option>Dermatologie</option>
+            <option>Pédiatrie</option>
+            <option>Gynécologie</option>
+            <option>Orthopédie</option>
+            <option>Rhumatologie</option>
+            <option>Gastro-entérologie</option>
+            <option>Pneumologie</option>
+            <option>ORL</option>
+            <option>Médecine générale</option>
+            <option>Médecine interne</option>
+            <option>Dentiste</option>
+            <option>Psychiatrie</option>
+            <option>Endocrinologie</option>
+            <option>Urologie</option>
+            <option>Néphrologie</option>
+            <option>Hématologie</option>
+            <option>Oncologie</option>
+            <option>Chirurgie générale</option>
+            <option>Anesthésiologie</option>
+            <option>Radiologie</option>
+          </select>
+          <p id="errSpecialite" class="text-red-500 text-xs mt-1 hidden">Veuillez sélectionner votre spécialité</p>
+        </div>
+      </div>
+      <p id="errStep2" class="text-red-500 text-xs mt-2 hidden">Veuillez remplir tous les champs obligatoires.</p>
+      <button id="btnAllerEtape3" class="w-full bg-blue-600 text-white py-3.5 rounded-2xl mt-5 font-bold hover:bg-blue-700 transition">Continuer</button>
+    </div>
+
+    <!-- STEP 3 — IDENTITÉ -->
+    <div id="step3" class="hidden">
+      <button id="btnRetourStep2" class="flex items-center gap-2 text-gray-400 hover:text-blue-600 text-sm mb-5 font-semibold"><i class="fas fa-arrow-left text-xs"></i> Retour</button>
+      <h3 class="text-xl font-bold text-gray-900 mb-1">Votre identité</h3>
+      <p id="emailDisplay" class="text-sm text-gray-400 mb-5"></p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Prénom *</label>
+          <input type="text" id="prenomInput" class="w-full border border-gray-200 p-3.5 rounded-xl text-sm outline-none focus:border-blue-500">
+          <p id="errPrenom" class="text-red-500 text-xs mt-1 hidden">Le prénom est requis</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Nom *</label>
+          <input type="text" id="nomInput" class="w-full border border-gray-200 p-3.5 rounded-xl text-sm outline-none focus:border-blue-500">
+          <p id="errNom" class="text-red-500 text-xs mt-1 hidden">Le nom est requis</p>
+        </div>
+      </div>
+      <div class="mt-5 mb-5">
+        <div class="flex justify-between text-xs text-gray-400 mb-1.5"><span>Progression</span><span>2/4</span></div>
+        <div class="bg-gray-100 rounded-full h-1.5"><div class="bg-blue-600 h-1.5 rounded-full w-2/4"></div></div>
+      </div>
+      <button id="btnAllerEtape4" class="w-full bg-blue-600 text-white py-3.5 rounded-2xl font-bold hover:bg-blue-700 transition">Continuer</button>
+    </div>
+
+    <!-- STEP 4 — INFOS PERSO -->
+    <div id="step4" class="hidden">
+      <button id="btnRetourStep3" class="flex items-center gap-2 text-gray-400 hover:text-blue-600 text-sm mb-5 font-semibold"><i class="fas fa-arrow-left text-xs"></i> Retour</button>
+      <h3 class="text-xl font-bold text-gray-900 mb-5">Informations personnelles</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Date de naissance *</label>
+          <input type="text" id="dateNaissanceInput" placeholder="jj / mm / aaaa" class="w-full border border-gray-200 p-3.5 rounded-xl text-sm outline-none focus:border-blue-500" maxlength="14">
+          <p id="errDate" class="text-red-500 text-xs mt-1 hidden">La date est requise</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Sexe *</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btnFeminin" onclick="selectSexe('F')" class="flex items-center gap-3 border border-gray-200 rounded-xl p-3 hover:border-blue-500 transition text-sm font-semibold text-gray-700">
+              <span id="radioF" class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0"><span id="radioFDot" class="w-2.5 h-2.5 rounded-full bg-blue-600 hidden"></span></span>Féminin
+            </button>
+            <button type="button" id="btnMasculin" onclick="selectSexe('M')" class="flex items-center gap-3 border border-gray-200 rounded-xl p-3 hover:border-blue-500 transition text-sm font-semibold text-gray-700">
+              <span id="radioM" class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0"><span id="radioMDot" class="w-2.5 h-2.5 rounded-full bg-blue-600 hidden"></span></span>Masculin
+            </button>
+          </div>
+          <p id="errSexe" class="text-red-500 text-xs mt-1 hidden">Veuillez sélectionner votre sexe</p>
+        </div>
+      </div>
+      <div class="mt-5 mb-5">
+        <div class="flex justify-between text-xs text-gray-400 mb-1.5"><span>Progression</span><span>3/4</span></div>
+        <div class="bg-gray-100 rounded-full h-1.5"><div class="bg-blue-600 h-1.5 rounded-full w-3/4"></div></div>
+      </div>
+      <button id="btnAllerEtape5" class="w-full bg-blue-600 text-white py-3.5 rounded-2xl font-bold hover:bg-blue-700 transition">Continuer</button>
+    </div>
+
+    <!-- STEP 5 — MOT DE PASSE -->
+    <div id="step5" class="hidden">
+      <button id="btnRetourStep4" class="flex items-center gap-2 text-gray-400 hover:text-blue-600 text-sm mb-5 font-semibold"><i class="fas fa-arrow-left text-xs"></i> Retour</button>
+      <h3 class="text-xl font-bold text-gray-900 mb-1">Mot de passe</h3>
+      <p class="text-sm text-gray-400 mb-5">Choisissez un mot de passe sécurisé.</p>
+      <div>
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">Mot de passe *</label>
+        <div class="relative">
+          <input type="password" id="mdpFinal" class="w-full border border-gray-200 p-3.5 pr-12 rounded-xl text-sm outline-none focus:border-blue-500">
+          <button type="button" onclick="toggleMdp()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"><i class="fas fa-eye-slash text-sm" id="eyeIcon"></i></button>
+        </div>
+        <div class="flex gap-1.5 mt-3">
+          <div class="h-1 flex-1 rounded-full bg-gray-200" id="bar1"></div>
+          <div class="h-1 flex-1 rounded-full bg-gray-200" id="bar2"></div>
+          <div class="h-1 flex-1 rounded-full bg-gray-200" id="bar3"></div>
+          <div class="h-1 flex-1 rounded-full bg-gray-200" id="bar4"></div>
+        </div>
+        <p id="strengthLabel" class="text-xs text-gray-400 mt-1.5 h-4"></p>
+        <p id="errMdp" class="text-red-500 text-xs mt-1 hidden">Le mot de passe ne peut pas être vide</p>
+      </div>
+      <div class="mt-5 mb-5">
+        <div class="flex justify-between text-xs text-gray-400 mb-1.5"><span>Progression</span><span>4/4</span></div>
+        <div class="bg-gray-100 rounded-full h-1.5"><div class="bg-blue-600 h-1.5 rounded-full w-full"></div></div>
+      </div>
+      <button id="btnFinalRegister" class="w-full bg-blue-600 text-white py-3.5 rounded-2xl font-bold hover:bg-blue-700 transition">Créer mon compte</button>
+    </div>
+
+    <!-- STEP 6 — SUCCÈS -->
+    <div id="step6" class="hidden text-center py-4">
+      <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-check-circle text-green-500 text-4xl"></i></div>
+      <h3 class="text-2xl font-extrabold text-gray-900 mb-2">Bienvenue !</h3>
+      <p id="welcomeMsg" class="text-gray-400 mb-2 text-sm"></p>
+      <p id="welcomeRole" class="text-blue-600 font-bold text-sm mb-6"></p>
+      <div class="flex items-center justify-center gap-2 text-gray-400 text-sm">
+        <i class="fas fa-spinner fa-spin text-blue-500"></i>Redirection vers votre espace...
+      </div>
+    </div>
+
+    <!-- SUCCÈS CONNEXION -->
+    <div id="stepLoginSuccess" class="hidden text-center py-4">
+      <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-user-check text-blue-500 text-4xl"></i></div>
+      <h3 class="text-2xl font-extrabold text-gray-900 mb-2">Connecté !</h3>
+      <p id="loginWelcomeMsg" class="text-gray-400 mb-2 text-sm"></p>
+      <p id="loginRoleMsg" class="text-blue-600 font-bold text-sm mb-6"></p>
+      <div class="flex items-center justify-center gap-2 text-gray-400 text-sm">
+        <i class="fas fa-spinner fa-spin text-blue-500"></i>Redirection vers votre espace...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE PANEL -->
+<div id="profileOverlay" class="profile-overlay hidden">
+  <div class="profile-card">
+    <div class="profile-banner">
+      <div style="text-align:center;padding-top:4px;">
+        <p class="text-blue-100 text-xs font-semibold mb-1">Mon compte MediConnect</p>
+        <h2 class="text-white text-xl font-extrabold">Profil utilisateur</h2>
+      </div>
+      <div class="profile-avatar-ring"><div class="profile-avatar-inner" id="profileInitials">?</div></div>
+    </div>
+    <div style="padding:48px 28px 24px;">
+      <p style="text-align:center;font-size:20px;font-weight:800;color:#0f172a;margin-bottom:2px;" id="profileFullName">—</p>
+      <div style="display:flex;justify-content:center;margin-bottom:18px;"><span style="background:#eff6ff;color:#2563eb;border-radius:20px;padding:4px 14px;font-size:11px;font-weight:700;" id="profileRoleBadge">👤 Patient</span></div>
+      <div class="profile-info-grid">
+        <div class="profile-info-item"><div class="profile-info-label">Email</div><div class="profile-info-value" id="profileEmail">—</div></div>
+        <div class="profile-info-item"><div class="profile-info-label">Wilaya</div><div class="profile-info-value" id="profileWilaya">—</div></div>
+        <div class="profile-info-item"><div class="profile-info-label">Rôle</div><div class="profile-info-value" id="profileRole2">—</div></div>
+        <div class="profile-info-item"><div class="profile-info-label">Spécialité</div><div class="profile-info-value" id="profileSpec">—</div></div>
+      </div>
+      <button onclick="goToDashboard()" class="w-full py-3.5 rounded-2xl border-none bg-blue-600 text-white text-sm font-bold cursor-pointer hover:bg-blue-700 transition mb-2"><i class="fas fa-th-large mr-2"></i>Mon espace personnel</button>
+      <button onclick="closeProfile()" class="w-full py-3 rounded-2xl border border-gray-200 bg-white text-gray-600 text-sm font-semibold cursor-pointer hover:bg-gray-50 transition mb-2">Fermer</button>
+      <button onclick="logout()" style="width:100%;padding:11px;border-radius:14px;border:1.5px solid #fee2e2;background:#fff;color:#ef4444;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;"><i class="fas fa-sign-out-alt mr-2"></i>Se déconnecter</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-container">
+  <div id="chatbotWindow" class="chatbot-window hidden">
+    <div class="chat-header">
+      <div class="flex items-center gap-3 relative z-10">
+        <div class="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center"><i class="fas fa-robot text-white text-lg"></i></div>
+        <div><h3 class="text-white font-bold text-base leading-none">MediBot</h3><p class="text-blue-100 text-xs mt-0.5 flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-green-400 rounded-full"></span>Assistant médical IA · FR / AR / EN</p></div>
+      </div>
+      <button onclick="toggleChatbot()" class="w-8 h-8 flex items-center justify-center rounded-xl bg-white/15 text-white hover:bg-white/25 transition relative z-10"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="lang-bar" id="langBar">
+      <span class="text-xs text-gray-500 font-semibold">Langue de réponse : automatique</span>
+      <span class="ml-auto text-xs text-blue-500 font-bold">Répond dans votre langue</span>
+    </div>
+    <!-- LOCK -->
+    <div class="chat-lock-screen" id="chatLockScreen">
+      <div class="lock-icon-ring"><i class="fas fa-lock"></i></div>
+      <p style="font-size:16px;font-weight:800;color:#0f172a;margin-bottom:6px;">Accès restreint</p>
+      <p style="font-size:12px;color:#64748b;line-height:1.6;margin-bottom:22px;">⚠️ Connectez-vous pour accéder à MediBot.</p>
+      <button style="width:100%;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:8px;" onclick="toggleChatbot();openModal()"><i class="fas fa-user-plus mr-2"></i>Créer un compte</button>
+      <div style="display:flex;align-items:center;gap:10px;margin:4px 0 12px;width:100%;"><div style="flex:1;height:1px;background:#e2e8f0;"></div><span style="font-size:11px;color:#94a3b8;font-weight:600;">ou</span><div style="flex:1;height:1px;background:#e2e8f0;"></div></div>
+      <button style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #bfdbfe;background:#fff;color:#2563eb;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;" onclick="toggleChatbot();openModal();switchTab('connexion')"><i class="fas fa-sign-in-alt mr-2"></i>Se connecter</button>
+    </div>
+    <!-- MESSAGES -->
+    <div class="chat-messages" id="chatMessages"></div>
+    <!-- INPUT -->
+    <div class="chat-input-area">
+      <div class="chat-input-wrap">
+        <input type="text" id="userInput" placeholder="صف أعراضك / Décrivez / Describe...">
+        <button class="send-btn" id="sendBtn" onclick="handleSendMessage()"><i class="fas fa-paper-plane text-xs"></i></button>
+      </div>
+      <p class="text-xs text-gray-400 text-center mt-2"><i class="fas fa-shield-alt text-blue-400 mr-1"></i>محادثة خاصة ومشفرة</p>
+    </div>
+  </div>
+  <button id="chatbotToggle" onclick="toggleChatbot()" class="chatbot-toggle">
+    <i class="fas fa-comments"></i>
+    <div class="notif-badge">1</div>
+  </button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════
+const modal = document.getElementById('modalAuth');
+const ALL_STEPS = ['step1','step2','step3','step4','step5','step6','stepLoginSuccess'];
+let selectedSexe='', selectedRole='Patient', chatOpen=false;
+let currentPatientId=null, currentUser=null;
+let searchTimer=null;
+
+// ════════════════════════════════════════════════
+// DOCTORS DB LOCAL (fallback)
+// ════════════════════════════════════════════════
+const DOCTORS_LOCAL = [
+  {id:-1,name:"Touhami",surname:"",wilaya:"Tlemcen",specialite:"Médecine générale"},
+  {id:-2,name:"Souar",surname:"",wilaya:"Tlemcen",specialite:"Médecine générale"},
+  {id:-3,name:"Belmahi",surname:"",wilaya:"Tlemcen",specialite:"Neurologie"},
+  {id:-4,name:"Liazid",surname:"",wilaya:"Tlemcen",specialite:"Pneumologie"},
+  {id:-5,name:"Derkaoui",surname:"Imane",wilaya:"Tlemcen",specialite:"Cardiologie"},
+  {id:-6,name:"Ali",surname:"Cherif",wilaya:"Tlemcen",specialite:"Cardiologie"},
+  {id:-7,name:"Belarbi",surname:"Mohamed",wilaya:"Tlemcen",specialite:"Gastro-entérologie"},
+  {id:-8,name:"Benyoucef",surname:"Asma",wilaya:"Tlemcen",specialite:"Médecine interne"},
+  {id:-9,name:"Zidani",surname:"",wilaya:"Tlemcen",specialite:"Rhumatologie"},
+  {id:-10,name:"Medjahed",surname:"",wilaya:"Tlemcen",specialite:"ORL"},
+  {id:-11,name:"Hachemi",surname:"",wilaya:"Tlemcen",specialite:"Pneumologie"},
+  {id:-12,name:"Messaoud",surname:"",wilaya:"Tlemcen",specialite:"Neurologie"},
+  {id:-13,name:"Adim",surname:"",wilaya:"Tlemcen",specialite:"Médecine interne"},
+];
+
+// ════════════════════════════════════════════════
+// ROUTING
+// ════════════════════════════════════════════════
+function redirectByRole(role) {
+  const routes = {Patient:'/patient',Doctor:'/medecin',Admin:'/admin'};
+  setTimeout(()=>{ window.location.href=routes[role]||'/patient'; },1500);
+}
+function goToDashboard() {
+  if(!currentUser) return;
+  const routes = {Patient:'/patient',Doctor:'/medecin',Admin:'/admin'};
+  window.location.href=routes[currentUser.role]||'/patient';
+}
+
+// ════════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════════
+function showStep(id) {
+  ALL_STEPS.forEach(s=>document.getElementById(s).classList.add('hidden'));
+  ['panneauConnexion','panneauDejaConnecte'].forEach(p=>document.getElementById(p).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+function switchTab(tab) {
+  const ti=document.getElementById('tabInscription'), tc=document.getElementById('tabConnexion');
+  if(tab==='connexion'){
+    ti.className='flex-1 py-2.5 rounded-xl text-sm font-bold transition-all text-gray-500 hover:text-gray-700';
+    tc.className='flex-1 py-2.5 rounded-xl text-sm font-bold transition-all bg-blue-600 text-white shadow-sm';
+    ALL_STEPS.forEach(s=>document.getElementById(s).classList.add('hidden'));
+    document.getElementById('panneauDejaConnecte').classList.add('hidden');
+    document.getElementById('panneauConnexion').classList.remove('hidden');
+  } else {
+    ti.className='flex-1 py-2.5 rounded-xl text-sm font-bold transition-all bg-blue-600 text-white shadow-sm';
+    tc.className='flex-1 py-2.5 rounded-xl text-sm font-bold transition-all text-gray-500 hover:text-gray-700';
+    document.getElementById('panneauConnexion').classList.add('hidden');
+    if(currentUser){
+      ALL_STEPS.forEach(s=>document.getElementById(s).classList.add('hidden'));
+      document.getElementById('panneauDejaConnecte').classList.remove('hidden');
+      document.getElementById('dejaConnecteMsg').textContent=`Connecté en tant que ${currentUser.prenom} ${currentUser.nom} (${currentUser.role}).`;
+    } else {
+      document.getElementById('panneauDejaConnecte').classList.add('hidden');
+      showStep('step1');
+    }
+  }
+}
+function closeModal(){ modal.classList.add('hidden'); document.body.style.overflow='auto'; }
+function openModal(){
+  if(currentUser){
+    ALL_STEPS.forEach(s=>document.getElementById(s).classList.add('hidden'));
+    document.getElementById('panneauConnexion').classList.add('hidden');
+    document.getElementById('panneauDejaConnecte').classList.remove('hidden');
+    document.getElementById('dejaConnecteMsg').textContent=`Connecté en tant que ${currentUser.prenom} ${currentUser.nom} (${currentUser.role}).`;
+    document.getElementById('tabInscription').className='flex-1 py-2.5 rounded-xl text-sm font-bold transition-all bg-blue-600 text-white shadow-sm';
+    document.getElementById('tabConnexion').className='flex-1 py-2.5 rounded-xl text-sm font-bold transition-all text-gray-500 hover:text-gray-700';
+  } else { switchTab('inscription'); }
+  modal.classList.remove('hidden'); document.body.style.overflow='hidden';
+}
+window.onclick=(e)=>{
+  if(e.target===modal) closeModal();
+  if(e.target===document.getElementById('profileOverlay')) closeProfile();
+};
+
+// ════════════════════════════════════════════════
+// PROFILE
+// ════════════════════════════════════════════════
+function showProfile(){
+  if(!currentUser) return;
+  const u=currentUser;
+  document.getElementById('profileInitials').textContent=((u.prenom||'?')[0]+(u.nom||'?')[0]).toUpperCase();
+  document.getElementById('profileFullName').textContent=`${u.prenom||''} ${u.nom||''}`.trim();
+  const rl={Patient:'👤 Patient',Doctor:'🩺 Médecin',Admin:'🛡️ Admin'};
+  document.getElementById('profileRoleBadge').textContent=rl[u.role]||u.role;
+  document.getElementById('profileEmail').textContent=u.email||'—';
+  document.getElementById('profileWilaya').textContent=u.wilaya||'—';
+  document.getElementById('profileRole2').textContent=rl[u.role]||u.role;
+  document.getElementById('profileSpec').textContent=u.specialite||'—';
+  document.getElementById('profileOverlay').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closeProfile(){ document.getElementById('profileOverlay').classList.add('hidden'); document.body.style.overflow='auto'; }
+function setLoggedInHeader(prenom,nom){
+  const initials=((prenom||'?')[0]+(nom||'?')[0]).toUpperCase();
+  document.getElementById('navAuthArea').innerHTML=`<div class="user-pill" onclick="showProfile()"><div class="user-pill-avatar">${initials}</div><span style="font-size:13px;font-weight:700;color:#1d4ed8;">${prenom} ${nom}</span><i class="fas fa-chevron-down text-blue-400" style="font-size:10px"></i></div>`;
+}
+function logout(){
+  currentUser=null; currentPatientId=null;
+  localStorage.removeItem('mediconnect_user');
+  closeProfile();
+  document.getElementById('navAuthArea').innerHTML=`<button id="btnConnecter" class="bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700 transition" onclick="openModal()">Se connecter</button>`;
+  if(chatOpen){ document.getElementById('chatMessages').innerHTML=''; updateChatAccess(); }
+}
+function scrollToInfo(){
+  const s=document.getElementById('infoSection');
+  if(!s.classList.contains('visible')) s.classList.add('visible');
+  setTimeout(()=>s.scrollIntoView({behavior:'smooth'}),30);
+}
+
+// ════════════════════════════════════════════════
+// ROLE & SEXE
+// ════════════════════════════════════════════════
+function selectRole(role){
+  selectedRole=role;
+  ['Patient','Doctor','Admin'].forEach(r=>{
+    const btn=document.getElementById('role'+r), icon=btn.querySelector('i'), label=btn.querySelector('span');
+    if(r===role){
+      btn.className='role-btn flex flex-col items-center gap-2 p-3 border-2 border-blue-500 bg-blue-50 rounded-xl transition';
+      icon.className=icon.className.replace('text-gray-500','text-blue-600');
+      label.className='text-xs font-bold text-blue-700';
+    } else {
+      btn.className='role-btn flex flex-col items-center gap-2 p-3 border-2 border-gray-200 rounded-xl hover:border-blue-400 transition';
+      icon.className=icon.className.replace('text-blue-600','text-gray-500');
+      label.className='text-xs font-bold text-gray-600';
+    }
+  });
+  document.getElementById('errRole').classList.add('hidden');
+  // Show/hide specialite for doctors
+  document.getElementById('specialiteGroup').classList.toggle('hidden', role !== 'Doctor');
+}
+function selectSexe(val){
+  selectedSexe=val;
+  ['F','M'].forEach(v=>{
+    document.getElementById('radio'+v).classList.toggle('border-blue-600',v===val);
+    document.getElementById('radio'+v).classList.toggle('border-gray-300',v!==val);
+    document.getElementById('radio'+v+'Dot').classList.toggle('hidden',v!==val);
+    document.getElementById('btn'+(v==='F'?'Feminin':'Masculin')).classList.toggle('border-blue-500',v===val);
+    document.getElementById('btn'+(v==='F'?'Feminin':'Masculin')).classList.toggle('border-gray-200',v!==val);
+  });
+  document.getElementById('errSexe').classList.add('hidden');
+}
+function toggleMdp(){
+  const i=document.getElementById('mdpFinal'), ic=document.getElementById('eyeIcon');
+  i.type=i.type==='password'?'text':'password';
+  ic.classList.toggle('fa-eye-slash',i.type==='password'); ic.classList.toggle('fa-eye',i.type==='text');
+}
+function toggleLoginMdp(){
+  const i=document.getElementById('loginPassword'), ic=document.getElementById('loginEyeIcon');
+  i.type=i.type==='password'?'text':'password';
+  ic.classList.toggle('fa-eye-slash',i.type==='password'); ic.classList.toggle('fa-eye',i.type==='text');
+}
+
+// ════════════════════════════════════════════════
+// ✅ SEARCH — Real doctors from BD + fallback local
+// ════════════════════════════════════════════════
+async function fetchDoctors(q='', wilaya='', spec=''){
+  try {
+    const params=new URLSearchParams();
+    if(q) params.append('q',q);
+    if(wilaya) params.append('wilaya',wilaya);
+    if(spec) params.append('specialite',spec);
+    const res=await fetch(`http://127.0.0.1:8000/doctors?${params}`);
+    if(!res.ok) throw new Error();
+    return await res.json();
+  } catch {
+    // Fallback local
+    let filtered=DOCTORS_LOCAL;
+    if(q){ const ql=q.toLowerCase(); filtered=filtered.filter(d=>`${d.name} ${d.surname} ${d.specialite||''}`.toLowerCase().includes(ql)); }
+    if(wilaya) filtered=filtered.filter(d=>d.wilaya===wilaya);
+    if(spec) filtered=filtered.filter(d=>(d.specialite||'').toLowerCase().includes(spec.toLowerCase()));
+    return filtered;
+  }
+}
+
+async function liveSearch(){
+  clearTimeout(searchTimer);
+  const q=document.getElementById('searchQuery').value.trim();
+  const wilaya=document.getElementById('searchWilaya').value;
+  const spec=document.getElementById('searchSpec').value;
+  const dropdown=document.getElementById('searchDropdown');
+  const results=document.getElementById('searchResults');
+
+  if(!q && !wilaya && !spec){ dropdown.classList.remove('open'); results.classList.add('hidden'); return; }
+
+  searchTimer=setTimeout(async()=>{
+    const docs=await fetchDoctors(q,wilaya,spec);
+    // Inline results
+    if(docs.length){
+      results.classList.remove('hidden');
+      results.innerHTML=docs.slice(0,6).map(d=>`
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-blue-50 transition cursor-pointer border border-transparent hover:border-blue-200">
+          <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-sm flex-shrink-0">${(d.name||'?')[0]}${(d.surname||'')[0]}</div>
+          <div class="flex-1">
+            <p class="font-bold text-sm text-gray-900">Dr. ${d.name} ${d.surname}</p>
+            <p class="text-xs text-blue-600 font-semibold">${d.specialite||'Médecin'}</p>
+            <p class="text-xs text-gray-400"><i class="fas fa-map-marker-alt mr-1"></i>${d.wilaya||'—'}</p>
+          </div>
+          <button onclick="window.location.href='/patient'" class="bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-blue-700 transition whitespace-nowrap">RDV</button>
+        </div>`).join('');
+    } else {
+      results.classList.remove('hidden');
+      results.innerHTML='<p class="text-xs text-gray-400 p-3 text-center">Aucun médecin trouvé.</p>';
+    }
+  }, 280);
+}
+
+// ════════════════════════════════════════════════
+// AUTH — REGISTER & LOGIN
+// ════════════════════════════════════════════════
+async function registerUser(){
+  const prenom=document.getElementById('prenomInput').value.trim();
+  const nom=document.getElementById('nomInput').value.trim();
+  const email=document.getElementById('emailInput').value.trim();
+  const wilaya=document.getElementById('wilayaInput').value;
+  const password=document.getElementById('mdpFinal').value;
+  const specialite=document.getElementById('specialiteInput').value;
+
+  if(!password){ document.getElementById('errMdp').classList.remove('hidden'); return; }
+
+  // ✅ Validate specialite for doctors
+  if(selectedRole==='Doctor' && !specialite){
+    document.getElementById('errSpecialite').classList.remove('hidden');
+    showStep('step2'); return;
+  }
+
+  const btn=document.getElementById('btnFinalRegister');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin mr-2"></i>Création...';
+
+  currentUser={prenom,nom,email,wilaya,sexe:selectedSexe,role:selectedRole,specialite};
+
+  try {
+    const res=await fetch('http://127.0.0.1:8000/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:prenom,surname:nom,email,password,wilaya,role:selectedRole,specialite:specialite||null})});
+    const result=await res.json();
+if(res.ok){ 
+  currentPatientId=result.user?.id; 
+  currentUser.id=result.user?.id;
+  if(result.token) localStorage.setItem('mediconnect_token', result.token);
+}    else { alert(result.detail||'Erreur lors de l\'inscription'); btn.disabled=false; btn.textContent='Créer mon compte'; return; }
+  } catch {}
+
+  localStorage.setItem('mediconnect_user',JSON.stringify({id:currentUser.id,name:prenom,surname:nom,email,wilaya,role:selectedRole,specialite:specialite||null}));
+  setLoggedInHeader(prenom,nom);
+  const roleLabels={Patient:'👤 Patient',Doctor:'🩺 Médecin',Admin:'🛡️ Administrateur'};
+  document.getElementById('welcomeMsg').textContent=`Bienvenue, ${prenom} ${nom} !`;
+  document.getElementById('welcomeRole').textContent=roleLabels[selectedRole]||selectedRole;
+  btn.disabled=false; btn.textContent='Créer mon compte';
+  showStep('step6');
+  redirectByRole(selectedRole);
+}
+
+async function loginUser(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const password=document.getElementById('loginPassword').value.trim();
+  const errEl=document.getElementById('errLogin');
+  const btn=document.getElementById('btnLogin');
+  if(!email||!password){ errEl.classList.remove('hidden'); return; }
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin mr-2"></i>Connexion...';
+  try {
+    const res=await fetch('http://127.0.0.1:8000/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const result=await res.json();
+    if(res.ok){
+      const u=result.user;
+      currentPatientId=u.id;
+      currentUser={prenom:u.name,nom:u.surname,email:u.email,wilaya:u.wilaya,role:u.role||'Patient',id:u.id,specialite:u.specialite||null};
+      if(result.token) localStorage.setItem('mediconnect_token', result.token);
+      localStorage.setItem('mediconnect_user',JSON.stringify({id:u.id,name:u.name,surname:u.surname,email:u.email,wilaya:u.wilaya,role:u.role||'Patient',specialite:u.specialite||null}));
+      const rl={Patient:'👤 Patient',Doctor:'🩺 Médecin',Admin:'🛡️ Administrateur'};
+      document.getElementById('loginWelcomeMsg').textContent=`${u.name} ${u.surname}`;
+      document.getElementById('loginRoleMsg').textContent=rl[u.role]||u.role;
+      document.getElementById('tabSwitcher').classList.add('hidden');
+      document.getElementById('panneauConnexion').classList.add('hidden');
+      document.getElementById('stepLoginSuccess').classList.remove('hidden');
+      setLoggedInHeader(u.name,u.surname);
+      redirectByRole(u.role);
+    } else { errEl.classList.remove('hidden'); btn.disabled=false; btn.textContent='Se connecter'; }
+  } catch { errEl.classList.remove('hidden'); btn.disabled=false; btn.textContent='Se connecter'; }
+}
+
+// ════════════════════════════════════════════════
+// ✅ CHATBOT — Language AUTO-DETECTED from message
+// ════════════════════════════════════════════════
+function detectLang(text){
+  const arabicCount=(text.match(/[\u0600-\u06FF]/g)||[]).length;
+  if(arabicCount>2) return 'ar';
+  const frWords=/\b(je|tu|il|elle|nous|vous|ils|les|des|une|est|avec|pour|dans|sur|qui|que|bonjour|salut|douleur|tête|fièvre|toux|mal|ventre|dos|gorge|yeux|dents|souffle|vertige|pied|jambe|genou|dos|bras|main|blessure|brûlure|éruption|nausée|vomissement|fatigue|rhume|angine|grossesse)\b/i;
+  if(frWords.test(text)) return 'fr';
+  if(/[a-zA-Z]/.test(text)) return 'en';
+  return 'ar';
+}
+
+function updateChatAccess(){
+  const lock=document.getElementById('chatLockScreen');
+  const msgs=document.getElementById('chatMessages');
+  const input=document.querySelector('.chat-input-area');
+  const bar=document.getElementById('langBar');
+  if(currentUser){
+    lock.style.display='none'; msgs.style.display='flex';
+    if(input) input.style.display='block';
+    if(bar) bar.style.display='flex';
+  } else {
+    lock.style.display='flex'; msgs.style.display='none';
+    if(input) input.style.display='none';
+    if(bar) bar.style.display='none';
+  }
+}
+
+function toggleChatbot(){
+  chatOpen=!chatOpen;
+  const win=document.getElementById('chatbotWindow');
+  const toggle=document.getElementById('chatbotToggle');
+  const badge=toggle.querySelector('.notif-badge');
+  if(chatOpen){
+    win.classList.remove('hidden'); toggle.classList.add('open');
+    toggle.innerHTML='<i class="fas fa-times"></i>';
+    if(badge) badge.remove();
+    updateChatAccess();
+    if(currentUser && !document.getElementById('chatMessages').children.length) initChat();
+    if(currentUser) setTimeout(()=>document.getElementById('userInput').focus(),100);
+  } else {
+    win.classList.add('hidden'); toggle.classList.remove('open');
+    toggle.innerHTML='<i class="fas fa-comments"></i>';
+  }
+}
+
+function addMessage(html, sender){
+  const c=document.getElementById('chatMessages');
+  const d=document.createElement('div');
+  d.className='message '+(sender==='user'?'message-user':'message-bot');
+  d.innerHTML=sender==='bot'
+    ?`<div class="bot-avatar"><i class="fas fa-robot"></i></div><div class="message-content">${html}</div>`
+    :`<div class="message-content">${html}</div>`;
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function showTyping(){
+  const c=document.getElementById('chatMessages');
+  if(document.getElementById('typingBubble')) return;
+  const d=document.createElement('div'); d.id='typingBubble'; d.className='typing-bubble';
+  d.innerHTML=`<div class="bot-avatar"><i class="fas fa-robot"></i></div><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function removeTyping(){ const t=document.getElementById('typingBubble'); if(t) t.remove(); }
+
+function initChat(){
+  document.getElementById('chatMessages').innerHTML='';
+  addMessage(`<p class="font-bold mb-1">MediBot 👋</p><p class="text-gray-500 text-xs">صِف أعراضك — أجيبك بنفس لغتك. / Décrivez vos symptômes — je vous réponds dans votre langue. / Describe your symptoms — I reply in your language.</p>`,'bot');
+}
+
+function showDoctorsInChat(docs, lang){
+  if(!docs||!docs.length) return;
+  const titles={ar:'الأطباء المتاحون :',fr:'Médecins disponibles :',en:'Available doctors:'};
+  const bookLabels={ar:'📅 حجز موعد',fr:'📅 Prendre RDV',en:'📅 Book'};
+  const c=document.getElementById('chatMessages');
+  const w=document.createElement('div'); w.className='message message-bot';
+  const cards=docs.map(d=>`
+    <div class="doctor-card">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="doc-avatar"><i class="fas fa-user-md" style="font-size:18px;color:#16a34a;"></i></div>
+        <div>
+          <p style="font-size:13px;font-weight:700;color:#0f172a;margin:0 0 2px;">Dr. ${d.name||''} ${d.surname||''}</p>
+          <p style="font-size:11px;color:#64748b;margin:0;">${d.specialite||'—'}</p>
+          <p style="font-size:11px;color:#16a34a;margin:0;font-weight:600;"><i class="fas fa-map-marker-alt"></i> ${d.wilaya||'—'}</p>
+        </div>
+      </div>
+      <button class="book-btn" onclick="window.location.href='/patient'">${bookLabels[lang]||bookLabels.ar}</button>
+    </div>`).join('');
+  w.innerHTML=`<div class="bot-avatar"><i class="fas fa-robot"></i></div><div class="message-content" style="max-width:320px"><p style="font-weight:700;margin-bottom:6px;">${titles[lang]||titles.ar}</p>${cards}</div>`;
+  c.appendChild(w); c.scrollTop=c.scrollHeight;
+}
+
+async function handleSendMessage(){
+  const input=document.getElementById('userInput');
+  const message=input.value.trim(); if(!message) return;
+  const btn=document.getElementById('sendBtn'); btn.disabled=true; btn.style.opacity='.6';
+  addMessage(message,'user'); input.value='';
+  const detectedLang=detectLang(message);
+  showTyping();
+  try {
+    const r=await fetch('http://127.0.0.1:8000/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,patient_id:currentPatientId||null})});
+    const data=await r.json();
+    removeTyping();
+    addMessage(data.reply,'bot');
+    // Show doctors from BD or local
+    if(data.suggested_doctors && data.suggested_doctors.length){
+      showDoctorsInChat(data.suggested_doctors, detectedLang);
+    }
+  } catch {
+    removeTyping();
+    // Fallback: search local
+    const kl=message.toLowerCase();
+    const local=DOCTORS_LOCAL.filter(d=>(d.specialite||'').toLowerCase().split(' ').some(w=>kl.includes(w.substring(0,4))));
+    const errMsgs={ar:'عذراً، تعذر الاتصال بالخادم ❌',fr:'Impossible de contacter le serveur ❌',en:'Could not reach the server ❌'};
+    addMessage(errMsgs[detectedLang]||errMsgs.ar,'bot');
+    if(local.length) showDoctorsInChat(local.slice(0,3), detectedLang);
+  }
+  finally { btn.disabled=false; btn.style.opacity='1'; input.focus(); }
+}
+
+// ════════════════════════════════════════════════
+// DOM READY
+// ════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  // Check stored session
+  const stored=localStorage.getItem('mediconnect_user');
+  if(stored){
+    try {
+      const u=JSON.parse(stored);
+      currentUser={prenom:u.name,nom:u.surname,email:u.email,wilaya:u.wilaya,role:u.role,id:u.id,specialite:u.specialite||null};
+      currentPatientId=u.id;
+      setLoggedInHeader(u.name,u.surname);
+    } catch {}
+  }
+
+  // Date mask
+  const dateInput=document.getElementById('dateNaissanceInput');
+  if(dateInput) dateInput.addEventListener('input',function(){
+    let v=this.value.replace(/\D/g,'');
+    if(v.length>=5) v=v.slice(0,2)+' / '+v.slice(2,4)+' / '+v.slice(4,8);
+    else if(v.length>=3) v=v.slice(0,2)+' / '+v.slice(2);
+    this.value=v;
+  });
+
+  // Password strength
+  const mdp=document.getElementById('mdpFinal');
+  if(mdp) mdp.addEventListener('input',function(){
+    const v=this.value; let s=0;
+    if(v.length>=8)s++; if(/[A-Z]/.test(v))s++; if(/[0-9]/.test(v))s++; if(/[^A-Za-z0-9]/.test(v))s++;
+    const c=['bg-red-400','bg-orange-400','bg-yellow-400','bg-green-500'];
+    const l=['','Faible','Moyen','Fort','Très fort'];
+    const lc=['','text-red-500','text-orange-500','text-yellow-600','text-green-600'];
+    for(let i=1;i<=4;i++) document.getElementById('bar'+i).className='h-1 flex-1 rounded-full '+(i<=s?c[s-1]:'bg-gray-200');
+    const lb=document.getElementById('strengthLabel');
+    lb.textContent=v.length>0?(l[s]||''):''; lb.className='text-xs mt-1.5 h-4 '+(lc[s]||'text-gray-400');
+    if(v.length>0) document.getElementById('errMdp').classList.add('hidden');
+  });
+
+  // Buttons
+  document.getElementById('btnConnecter').addEventListener('click',openModal);
+  document.getElementById('btnConnecter2').addEventListener('click',openModal);
+  document.getElementById('btnEnSavoirPlusStart').addEventListener('click',openModal);
+
+  document.getElementById('btnAllerEtape2').addEventListener('click',()=>{
+    if(!selectedRole){ document.getElementById('errRole').classList.remove('hidden'); return; }
+    showStep('step2');
+  });
+  document.getElementById('btnRetourStep1').addEventListener('click',()=>showStep('step1'));
+
+  document.getElementById('btnAllerEtape3').addEventListener('click',()=>{
+    const email=document.getElementById('emailInput').value.trim();
+    const wilaya=document.getElementById('wilayaInput').value;
+    const specialite=document.getElementById('specialiteInput').value;
+    let ok=true;
+    if(!email||!email.includes('@')){ document.getElementById('errEmail').classList.remove('hidden'); ok=false; }
+    else document.getElementById('errEmail').classList.add('hidden');
+    if(!wilaya){ document.getElementById('errStep2').classList.remove('hidden'); ok=false; }
+    else document.getElementById('errStep2').classList.add('hidden');
+    // ✅ Check specialite for doctors
+    if(selectedRole==='Doctor' && !specialite){ document.getElementById('errSpecialite').classList.remove('hidden'); ok=false; }
+    else document.getElementById('errSpecialite').classList.add('hidden');
+    if(!ok) return;
+    document.getElementById('emailDisplay').textContent=email;
+    showStep('step3');
+  });
+  document.getElementById('btnRetourStep2').addEventListener('click',()=>showStep('step2'));
+
+  document.getElementById('btnAllerEtape4').addEventListener('click',()=>{
+    const p=document.getElementById('prenomInput').value.trim();
+    const n=document.getElementById('nomInput').value.trim();
+    let ok=true;
+    if(!p){ document.getElementById('errPrenom').classList.remove('hidden'); ok=false; } else document.getElementById('errPrenom').classList.add('hidden');
+    if(!n){ document.getElementById('errNom').classList.remove('hidden'); ok=false; } else document.getElementById('errNom').classList.add('hidden');
+    if(ok) showStep('step4');
+  });
+  document.getElementById('btnRetourStep3').addEventListener('click',()=>showStep('step3'));
+
+  document.getElementById('btnAllerEtape5').addEventListener('click',()=>{
+    const date=document.getElementById('dateNaissanceInput').value.trim();
+    let ok=true;
+    if(!date||date.length<14){ document.getElementById('errDate').classList.remove('hidden'); ok=false; } else document.getElementById('errDate').classList.add('hidden');
+    if(!selectedSexe){ document.getElementById('errSexe').classList.remove('hidden'); ok=false; } else document.getElementById('errSexe').classList.add('hidden');
+    if(ok) showStep('step5');
+  });
+  document.getElementById('btnRetourStep4').addEventListener('click',()=>showStep('step4'));
+  document.getElementById('btnFinalRegister').addEventListener('click',registerUser);
+  document.getElementById('btnLogin').addEventListener('click',loginUser);
+  document.getElementById('loginPassword').addEventListener('keypress',e=>{ if(e.key==='Enter') loginUser(); });
+  document.getElementById('userInput').addEventListener('keypress',e=>{ if(e.key==='Enter') handleSendMessage(); });
+
+  // Close search dropdown on outside click
+  document.addEventListener('click',e=>{ if(!e.target.closest('.relative')) document.getElementById('searchDropdown').classList.remove('open'); });
+});
+</script>
+</body>
+</html>
