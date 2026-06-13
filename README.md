@@ -1,7 +1,8 @@
-# MediConnect - Plateforme de Gestion Médicale et Triage Intelligent (PFE 2026)
+# MediConnect - Plateforme de Gestion Médicale Intelligente (2026)
 
 ## 📝 Description du Projet
-**MediConnect** est une plateforme web innovante conçue pour moderniser le secteur de la santé en Algérie. Elle intègre des tableaux de bord interactifs pour les administrateurs, les médecins et les patients, ainsi qu'un **Chatbot intelligent basé sur le Traitement du Langage Naturel (NLP)** pour assurer un triage médical automatisé et optimiser l'orientation des patients.
+**MediConnect** est une plateforme numérique qui répond à la difficulté d’accès aux soins, aux longs délais d’attente et au manque d’orientation des patients vers le spécialiste adapté. Elle s’adresse aux patients à la recherche d’un accès rapide aux soins ainsi qu’aux professionnels de santé souhaitant optimiser la gestion de leurs rendez-vous. La plateforme permet de trouver le bon spécialiste, de prendre rendez-vous en ligne et de bénéficier d’une orientation médicale intelligente. Elle vise à réduire les délais d’attente, améliorer l’accès aux soins et optimiser le parcours de santé des patients tout en renforçant l’efficacité des professionnels de santé.
+
 
 ## 🚀 Fonctionnalités Principales
 * **Tableau de bord Admin (`admin.html`)** : Gestion globale du système et des utilisateurs.
